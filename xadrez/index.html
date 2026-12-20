@@ -114,7 +114,7 @@ input[type=text]:focus{border-color:var(--cobalto);outline:0}
 #pecas svg.ja{transition:none}
 #pecas svg.mao{transition:none;z-index:3;filter:drop-shadow(0 6px 6px #14213d66)}
 #dica{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#dica[hidden]{display:none}#dica path{fill:#1e7b4f;fill-opacity:.8;stroke:#fff;stroke-width:.04}#dica.ataque path{fill:#b93a26;stroke-width:.03}
-.jog .aj{font-size:13px;font-weight:600;background:var(--verde);color:#fff;border-radius:8px;padding:1px 7px;white-space:nowrap;flex:none}.jog .aj.at{background:var(--barro)}
+.jog .aj{font-size:13px;font-weight:600;background:var(--verde);color:#fff;border-radius:8px;padding:1px 7px;white-space:nowrap;flex:none}
 #promo{position:absolute;inset:0;background:#14213daa;display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;font-weight:700;z-index:5}
 #promo div{display:flex;gap:8px}
 #promo button{width:min(64px,calc(var(--b)/5));height:min(64px,calc(var(--b)/5));padding:4px;background:#fff}
@@ -129,6 +129,11 @@ input[type=text]:focus{border-color:var(--cobalto);outline:0}
 #aviso p{margin:0;flex:1;font-size:17px;font-weight:700;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #aviso.fim p{color:var(--cobalto)}
 #aviso button{padding:6px 12px;flex:none}
+#aviso.prof p{font-size:15px;line-height:1.2;-webkit-line-clamp:3}
+#aula{grid-column:1;grid-row:4/-1;z-index:6;background:#fff;border-top:4px solid var(--verde);padding:6px 12px 8px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;min-height:0}
+#aula h2{margin:2px 0 0;font-size:19px;line-height:1.1;color:var(--verde)}
+#aula p{margin:0;overflow-y:auto;font-size:16px;line-height:1.32}
+#aula nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#aula nav button{padding:4px 2px;white-space:nowrap;font-size:15px}
 #previa{grid-area:previa;margin:0 8px;background:#fff;border-radius:12px;padding:6px 12px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;font-weight:400;min-height:0;border:2px solid var(--linha);align-items:stretch}
 #previa span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;line-height:1.45;flex:none}
 #previa span b{color:var(--cobalto)}
@@ -159,6 +164,7 @@ input[type=text]:focus{border-color:var(--cobalto);outline:0}
 #lista .u{font-weight:800;color:var(--cobalto)}
 #lista .vz{grid-column:1/-1;color:var(--cinza)}
 @media (max-height:619px) and (max-aspect-ratio:11/10){
+ #aula{padding:4px 10px 6px;gap:3px}#aula h2{font-size:17px;margin:0}#aula p{font-size:13.5px;line-height:1.24}
  #mesa{--b:min(100vw - 16px,var(--alt) - 264px);grid-template-rows:48px 44px var(--b) 44px 56px 0 60px;align-content:space-between}
  #previa{display:none}
 }
@@ -166,14 +172,16 @@ input[type=text]:focus{border-color:var(--cobalto);outline:0}
  #mesa{--b:min(var(--alt) - 104px,100vw - 340px);grid-template:"cima topo" 44px "tab aviso" 56px "tab previa" minmax(0,1fr) "tab acoes" 60px "baixo acoes2" 44px / calc(var(--b) + 32px) minmax(0,1fr);grid-template-rows:44px 56px calc(var(--b) - 116px) 60px 44px;align-content:center;justify-content:center;column-gap:8px}
  #topo{border-radius:0 0 0 12px;margin:0;padding-top:0}
  #previa{margin:0 8px 0 0}
+ #aula{grid-column:2;grid-row:2/-1;border-radius:0 0 0 12px}
  #aviso{width:100%}
  #acoes{padding-right:8px}
 }
 @media (min-aspect-ratio:11/10) and (min-height:560px) and (min-width:900px){
  #mesa{--b:min(var(--alt) - 112px,100vw - 420px);grid-template:"cima topo" 48px "tab aviso" 64px "tab lances" minmax(0,3fr) "tab conversa" minmax(0,5fr) "baixo acoes" 64px / calc(var(--b) + 32px) minmax(0,440px);grid-template-rows:48px 64px calc((var(--b) - 64px)*.34) calc((var(--b) - 64px)*.66) 64px}
  #topo{border-radius:0 0 12px 12px}
+ #aula{grid-row:2/4;border-radius:12px;margin-bottom:8px}
  #previa,#acoes #bChat,#acoes #bLances{display:none}
- .painel{position:static;display:grid;height:auto;padding:0;border:2px solid var(--linha);background:#fff;border-radius:12px;overflow:hidden;margin-bottom:8px;min-height:0}
+ .painel{position:static;z-index:0;display:grid;height:auto;padding:0;border:2px solid var(--linha);background:#fff;border-radius:12px;overflow:hidden;margin-bottom:8px;min-height:0}
  .painel header{display:none}
  #pLances{grid-area:lances;grid-template-rows:1fr}#pChat{grid-area:conversa;grid-template-rows:1fr auto;margin-bottom:0}
  #msgs p{background:var(--clara)}
@@ -253,6 +261,7 @@ button.ver{background:var(--verde);color:#fff}
  </div>
  <div class="jog" id="baixo"></div>
  <div id="aviso" aria-live="polite"><p></p></div>
+ <div id="aula" role="region" aria-label="Professor" hidden><h2></h2><p></p><nav><button id="fechaAula">Fechar</button></nav></div>
  <button id="previa" aria-label="Abrir conversa"></button>
  <nav id="acoes">
   <button id="bChat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg>Conversa<span class="n" hidden></span></button>
@@ -6578,11 +6587,14 @@ button.ver{background:var(--verde);color:#fff}
         falhas = 0;
         ctx2.pronto();
         andar();
+      } else if (ocupado && e.data.startsWith("info ")) {
+        const k = e.data.match(/ multipv (\d+) .*?score (cp|mate) (-?\d+)(?! (?:lower|upper)bound).* pv (.+)$/);
+        if (k) ocupado.linhas[k[1] - 1] = { cp: k[2] === "cp" ? +k[3] : 0, mate: k[2] === "mate" ? +k[3] : 0, pv: k[4].trim().split(" ") };
       } else if (e.data.startsWith("bestmove")) {
         const p = ocupado, m = e.data.split(" ")[1];
         ocupado = null;
         if (fila) return andar();
-        if (p && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)) ctx2.sugerir(p.chave, m);
+        if (p && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)) ctx2.sugerir(p.chave, m, p.linhas.filter(Boolean));
       }
     };
     w.postMessage("uci");
@@ -6591,12 +6603,13 @@ button.ver{background:var(--verde);color:#fff}
     if (!w || !pronto || ocupado || !fila) return;
     ocupado = fila;
     fila = null;
+    w.postMessage("setoption name MultiPV value " + ocupado.n);
     w.postMessage("position startpos" + (ocupado.mov.length ? " moves " + ocupado.mov.join(" ") : ""));
     w.postMessage("go movetime " + ocupado.ms);
   }
-  function pensar(chave, mov, ms) {
+  function pensar(chave, mov, ms, n = 1) {
     if (ocupado && ocupado.chave === chave && !fila || fila && fila.chave === chave) return;
-    fila = { chave, mov, ms };
+    fila = { chave, mov, ms, n, linhas: [] };
     if (!w) {
       if (falhas < 3) abrir();
       return;
@@ -6613,6 +6626,133 @@ button.ver{background:var(--verde);color:#fff}
     w = ocupado = fila = null;
     pronto = false;
     falhas = 0;
+  }
+
+  // src/professor.js
+  var VALOR = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+  var NOME = { p: "peão", n: "cavalo", b: "bispo", r: "torre", q: "dama", k: "rei" };
+  var fem = (t) => t === "r" || t === "q";
+  var oa = (t) => (fem(t) ? "a " : "o ") + NOME[t];
+  var seu = (t) => (fem(t) ? "sua " : "seu ") + NOME[t];
+  var um = (t) => (fem(t) ? "uma " : "um ") + NOME[t];
+  var inv = (c) => c === "w" ? "b" : "w";
+  var pts = (t) => VALOR[t] + (VALOR[t] > 1 ? " pontos" : " ponto");
+  function capturasDe(ch, cor) {
+    let c = ch;
+    if (c.turn() !== cor) {
+      const f = c.fen().split(" ");
+      f[1] = cor;
+      f[3] = "-";
+      c = new Chess(f.join(" "), { skipValidation: true });
+    }
+    return c.moves({ verbose: true }).filter((m) => m.captured && m.captured !== "k");
+  }
+  function emPerigo(ch, cor) {
+    const r = /* @__PURE__ */ new Map();
+    for (const m of capturasDe(ch, inv(cor))) {
+      const alvo = m.flags.includes("e") ? m.to[0] + m.from[1] : m.to;
+      const solta = !ch.attackers(alvo, cor).length;
+      if (solta || VALOR[m.piece] < VALOR[m.captured]) r.set(alvo, { t: m.captured, por: m.piece, solta });
+    }
+    return r;
+  }
+  var depoisDe = (ch, m) => {
+    const d = new Chess(ch.fen());
+    d.move({ from: m.from, to: m.to, promotion: m.promotion });
+    return d;
+  };
+  function explicar(ch, lance, linha) {
+    const m = ch.moves({ verbose: true }).find((x) => x.from + x.to + (x.promotion || "") === lance);
+    if (!m) return null;
+    const eu = m.color, ele = inv(eu), d = depoisDe(ch, m), p = m.promotion || m.piece;
+    const volta = d.moves({ verbose: true }).filter((x) => x.to === m.to && x.captured);
+    const mova = m.flags.includes("k") || m.flags.includes("q") ? `Faça o roque: mova o rei de ${m.from} para ${m.to}.` : `Mova ${seu(m.piece)} de ${m.from} para ${m.to}.`;
+    const aula2 = (titulo, por, regra) => ({ m: lance, titulo, texto: [mova, por, regra].filter(Boolean).join(" ") });
+    const num = +ch.fen().split(" ")[5], pecas2 = ch.board().flat().filter((x) => x && x.type !== "p" && x.type !== "k"), final = pecas2.reduce((s, x) => s + VALOR[x.type], 0) <= 20;
+    if (d.isCheckmate()) return aula2("dar xeque-mate", "O rei dele fica atacado e sem nenhuma fuga.", "É a jogada que ganha a partida.");
+    if (linha && linha.mate > 1) return aula2("buscar o mate", `Esta jogada leva ao xeque-mate em ${linha.mate} lances, se você acertar os próximos.`, "Antes de capturar peças, veja se dá para prender o rei.");
+    if (ch.inCheck()) {
+      const quem = ch.attackers(ch.board().flat().find((x) => x && x.type === "k" && x.color === eu).square, ele);
+      if (m.piece === "k") return aula2("sair do xeque", m.captured ? `O rei captura ${oa(m.captured)} e fica fora de ataque.` : "O rei vai para uma casa que ninguém ataca.", "No xeque há três saídas: fugir, capturar quem ataca ou bloquear.");
+      if (quem.includes(m.to)) return aula2("sair do xeque", `Assim você captura ${oa(m.captured)} que dá o xeque.`, "Capturar quem ataca costuma ser melhor do que fugir.");
+      if (!m.captured) return aula2("sair do xeque", `${fem(m.piece) ? "Ela" : "Ele"} entra na frente e tapa o ataque ao rei.`, "No xeque há três saídas: fugir, capturar quem ataca ou bloquear.");
+    }
+    if (m.promotion) return aula2("promover o peão", `O peão chega ao fim do tabuleiro e vira ${NOME[m.promotion]}.`, "Por isso um peão livre vale muito no fim da partida.");
+    if (m.captured) {
+      const g = VALOR[m.captured], x = VALOR[m.piece];
+      if (!volta.length) return aula2("capturar de graça", `Você ganha ${um(m.captured)}, que vale ${pts(m.captured)}, e ele não tem como capturar de volta.`, "Antes de jogar, procure sempre peças soltas.");
+      if (g > x) return aula2("fazer boa troca", `Mesmo se ele capturar de volta, você ganha ${um(m.captured)} (${pts(m.captured)}) e perde ${um(m.piece)} (${pts(m.piece)}).`, "Compare sempre o valor das peças antes da troca.");
+      if (g === x) {
+        const s = pecas2.reduce((a, q) => a + (q.color === eu ? 1 : -1) * VALOR[q.type], 0);
+        return aula2("trocar peças", `É uma troca igual: ${um(m.piece)} por ${um(m.captured)}.`, s > 0 ? "Quem está na frente ganha com as trocas, porque sobram menos peças para ele reagir." : "Na troca igual, veja se a sua posição fica melhor depois.");
+      }
+      if (g < x) return aula2("capturar com cálculo", `Você ganha ${um(m.captured)} (${pts(m.captured)}). Ele pode capturar ${seu(m.piece).replace(/^seu/, "o seu").replace(/^sua/, "a sua")} de volta, mas o computador viu que compensa.`, "Antes de entrar numa troca, conte todas as capturas dos dois lados.");
+    }
+    const antesP = emPerigo(ch, eu), depoisP = emPerigo(d, eu);
+    const minha = antesP.get(m.from);
+    if (minha && !depoisP.has(m.to) && m.piece !== "p") return aula2("salvar " + (fem(m.piece) ? "a " : "o ") + NOME[m.piece], minha.solta ? `${fem(m.piece) ? "Ela está" : "Ele está"} em risco em ${m.from} e sem proteção.` : `Um${fem(minha.por) ? "a" : ""} ${NOME[minha.por]} ataca ${seu(m.piece)}, que vale mais.`, "Na sua vez, veja primeiro o que ele pode capturar.");
+    const livre = !volta.length || !depoisP.has(m.to) && d.attackers(m.to, eu).length;
+    if (m.flags.includes("k") || m.flags.includes("q")) return aula2("proteger o rei", "O roque guarda o rei no canto e põe a torre em jogo.", "Tente fazer o roque nos primeiros dez lances.");
+    const alvos2 = capturasDe(d, eu).filter((x) => x.from === m.to && (!d.attackers(x.to, ele).length || VALOR[x.captured] > VALOR[p]));
+    const xeque = d.inCheck() && d.attackers(d.board().flat().find((x) => x && x.type === "k" && x.color === ele).square, eu).includes(m.to);
+    if (livre && !m.captured) {
+      if (xeque && alvos2.length) return aula2("ataque duplo", `${oa(p)[0].toUpperCase() + oa(p).slice(1)} dá xeque e também ataca ${oa(alvos2[0].captured)} em ${alvos2[0].to}.`, "Ele só pode resolver um problema por vez.");
+      const fortes = [...new Map(alvos2.map((x) => [x.to, x])).values()].sort((a, b) => VALOR[b.captured] - VALOR[a.captured]);
+      if (fortes.length > 1 && !d.inCheck()) return aula2("ataque duplo", `Ataca ao mesmo tempo ${oa(fortes[0].captured)} em ${fortes[0].to} e ${oa(fortes[1].captured)} em ${fortes[1].to}.`, "Ele só pode resolver um problema por vez.");
+      const salvas = [...antesP].filter(([q]) => q !== m.from && !depoisP.has(q)).sort((a, b) => VALOR[b[1].t] - VALOR[a[1].t]);
+      if (salvas.length) return aula2("defender " + (fem(salvas[0][1].t) ? "a " : "o ") + NOME[salvas[0][1].t], `${seu(salvas[0][1].t)[0].toUpperCase() + seu(salvas[0][1].t).slice(1)} em ${salvas[0][0]} estava em perigo e deixa de estar.`, "Peça protegida é mais difícil de perder.");
+      if (xeque) return aula2("dar xeque", "O rei dele é obrigado a responder e você escolhe o ritmo do jogo.", "Dê xeque quando ele melhora a sua posição, não só por dar.");
+      if (fortes.length) return aula2("ameaçar " + (fem(fortes[0].captured) ? "a " : "o ") + NOME[fortes[0].captured], `Você passa a atacar ${oa(fortes[0].captured)} em ${fortes[0].to}.`, "Ameaçar obriga o adversário a se defender em vez de atacar.");
+    }
+    if (num <= 12 && !final) {
+      if (m.piece === "p" && /^[cdef][45]$/.test(m.to) && "de".includes(m.to[0])) return aula2("dominar o centro", "O peão ocupa uma das quatro casas do meio do tabuleiro.", "Do centro, as peças alcançam mais casas.");
+      if ((m.piece === "n" || m.piece === "b") && m.from[1] === (eu === "w" ? "1" : "8")) return aula2("tirar as peças de casa", `${fem(m.piece) ? "A" : "O"} ${NOME[m.piece]} sai da fileira inicial e entra no jogo.`, "No começo, mova cada peça uma vez antes de repetir a mesma.");
+      if (m.piece === "p") {
+        const abre = ["b", "q"].filter((t) => d.board().flat().some((x) => x && x.color === eu && x.type === t && alcance(d, x.square) > alcance(ch, x.square)));
+        if (abre.length) return aula2("abrir caminho", `Com esse peão à frente, ${seu(abre[0])} passa a alcançar mais casas.`, "Bispo, torre e dama precisam de caminho livre.");
+      }
+    }
+    if (m.piece === "p" && passado(d, m.to, eu)) return aula2("avançar o peão livre", "Nenhum peão dele consegue mais barrar ou capturar esse peão no caminho.", "Peão livre que avança vira dama, ou prende as peças dele na defesa.");
+    if (m.piece === "r" && !d.board().flat().some((x) => x && x.type === "p" && x.square[0] === m.to[0]) && m.to[0] !== m.from[0]) return aula2("ocupar a coluna aberta", `Não há peões na coluna ${m.to[0]}, então nenhum peão tapa a torre.`, "Torre gosta de coluna sem peão.");
+    if (m.piece === "k" && final) return aula2("usar o rei", "Com poucas peças no tabuleiro, o rei pode ajudar no jogo.", "No fim da partida o rei é uma peça forte.");
+    if ("nbrq".includes(m.piece)) {
+      const a = alcance(ch, m.from), b = alcance(d, m.to);
+      if (b > a) return aula2("melhorar " + (fem(m.piece) ? "a " : "o ") + NOME[m.piece], `Em ${m.to} ${fem(m.piece) ? "ela" : "ele"} alcança ${b} casas. Em ${m.from} alcançava ${a}.`, "Peça que alcança mais casas vale mais no jogo.");
+    }
+    const prox = linha && linha.pv && linha.pv[2];
+    if (prox) {
+      const e = new Chess(d.fen());
+      let k = null;
+      try {
+        e.move({ from: linha.pv[1].slice(0, 2), to: linha.pv[1].slice(2, 4), promotion: linha.pv[1][4] });
+        k = e.get(prox.slice(0, 2));
+      } catch {
+      }
+      if (k) return aula2("preparar o próximo lance", `A ideia é continuar com ${oa(k.type)} de ${prox.slice(0, 2)} para ${prox.slice(2, 4)}, se ele deixar.`, "Pense sempre em dois lances: este e o seguinte.");
+    }
+    return aula2("jogar com calma", "O computador escolheu esta entre as melhores da posição.", "Antes de soltar a peça, confira o que ele pode capturar.");
+  }
+  function alcance(ch, sq) {
+    const p = ch.get(sq);
+    let n = 0;
+    for (const c of "abcdefgh") for (let l = 1; l < 9; l++) {
+      const q = ch.get(c + l);
+      if ((!q || q.color !== p.color) && ch.attackers(c + l, p.color).includes(sq)) n++;
+    }
+    return n;
+  }
+  function passado(ch, sq, cor) {
+    const c = sq.charCodeAt(0), l = +sq[1];
+    return !ch.board().flat().some((x) => x && x.type === "p" && x.color !== cor && Math.abs(x.square.charCodeAt(0) - c) < 2 && (cor === "w" ? +x.square[1] > l : +x.square[1] < l));
+  }
+  function aulas(ch, linhas) {
+    const nota2 = (l) => l.mate ? l.mate > 0 ? 1e5 - l.mate : -1e5 - l.mate : l.cp, ls = linhas.slice().sort((a, b) => nota2(b) - nota2(a)), r = [];
+    for (const l of ls) {
+      if (nota2(ls[0]) - nota2(l) > 70 || r.length > 2) break;
+      const a = explicar(ch, l.pv[0], l);
+      if (a && !r.some((x) => x.titulo === a.titulo)) r.push(a);
+    }
+    return r;
   }
 
   // src/app.js
@@ -7198,18 +7338,18 @@ button.ver{background:var(--verde);color:#fff}
     for (const [, p] of sobra) p.el.remove();
     pecas = prox;
   }
-  var VALOR = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+  var VALOR2 = { p: 1, n: 3, b: 3, r: 5, q: 9 };
   var INI = { p: 8, n: 2, b: 2, r: 2, q: 1 };
   function capturas(cor) {
     const ad = cor === "w" ? "b" : "w", n = { w: {}, b: {} };
-    let pts = 0;
+    let pts2 = 0;
     for (const l of S.ch.board()) for (const p of l) if (p && p.type !== "k") {
       n[p.color][p.type] = (n[p.color][p.type] || 0) + 1;
-      pts += (p.color === cor ? 1 : -1) * VALOR[p.type];
+      pts2 += (p.color === cor ? 1 : -1) * VALOR2[p.type];
     }
     const extra = ["n", "b", "r", "q"].reduce((s, t) => s + Math.max(0, (n[ad][t] || 0) - INI[t]), 0), ls = [];
     for (const t of ["q", "r", "b", "n", "p"]) for (let k = Math.max(0, INI[t] - (n[ad][t] || 0) - (t === "p" ? extra : 0)); k > 0; k--) ls.push(ad + t);
-    return { ls, pts };
+    return { ls, pts: pts2 };
   }
   var mmss = (ms) => {
     const s = Math.max(0, Math.ceil(ms / 1e3));
@@ -7223,7 +7363,7 @@ button.ver{background:var(--verde);color:#fff}
     const nome = eu ? S.eu.nome : nomeDele();
     nm.append(el("b", nome));
     if (comAjuda(nome)) nm.append(el("span", "com computador", "aj"));
-    if (comAtaques(nome)) nm.append(el("span", "vê ataques", "aj at"));
+    if (comAtaques(nome)) nm.append(el("span", "com professor", "aj"));
     nm.append(cap);
     const dir = S.doc.cfg.min ? el("time") : el("span", cor === "w" ? "Brancas" : "Pretas", "pl");
     d.replaceChildren(i, nm, dir);
@@ -7251,7 +7391,7 @@ button.ver{background:var(--verde);color:#fff}
   function desenharAviso() {
     const a = $("aviso"), p = a.querySelector("p"), f = fim(), bs = [];
     let t;
-    if (!S.ele) t = (S.net.online ? "Esperando o adversário entrar." : "Conectando para liberar a entrada do adversário.") + (comAjuda(S.eu.nome) && motorPronto() ? " Computador pronto." : "");
+    if (!S.ele) t = (S.net.online ? "Esperando o adversário entrar." : "Conectando para liberar a entrada do adversário.") + (motorPronto() ? comAjuda(S.eu.nome) ? " Computador pronto." : " Professor pronto." : "");
     else if (f) t = textoFim(f) + (S.ele.re >= S.doc.jogo.n && S.eu.re < S.doc.jogo.n ? ` ${nomeDele()} quer revanche.` : S.eu.re >= S.doc.jogo.n ? " Revanche pedida." : "");
     else if (ofertaDele()) {
       t = nomeDele() + " propôs empate.";
@@ -7262,16 +7402,21 @@ button.ver{background:var(--verde);color:#fff}
     } else {
       t = (S.ch.inCheck() ? "Xeque. " : "") + (minhaVez() ? "Sua vez." : `Vez de ${nomeDele()}.`) + textoDica();
       if (ofertaMinha()) t += " Empate proposto.";
-      else if (!S.net.online) t += " Sem conexão agora: o lance segue quando voltar.";
+      if (comAtaques(S.eu.nome) && dicaAtual() && dica.aulas.length) bs.push(["Aprender", () => {
+        aula = 0;
+        desenharDica();
+      }]);
+      if (!ofertaMinha() && !S.net.online) t += " Sem conexão agora: o lance segue quando voltar.";
     }
     a.classList.toggle("fim", !!f);
+    a.classList.toggle("prof", comAtaques(S.eu.nome));
     if (p.textContent !== t) p.textContent = t;
     const ch = bs.map((b) => b[0]).join();
     if (a.dataset.b !== ch) {
       a.dataset.b = ch;
       a.querySelectorAll("button").forEach((b) => b.remove());
       for (const [x, fn] of bs) {
-        const b = el("button", x, x === "Aceitar" ? "pri" : "");
+        const b = el("button", x, x === "Aceitar" || x === "Aprender" ? "pri" : "");
         b.onclick = fn;
         a.append(b);
       }
@@ -7364,29 +7509,22 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     if (!S || !S.assento || !S.ele || !comAtaques(S.eu.nome) || fim()) return [];
     const k = chavePos() + "|" + S.assento;
     if (ameacas.chave === k) return ameacas.ls;
-    let c = S.ch;
-    const dele = minhaCor() === "w" ? "b" : "w";
-    if (c.turn() !== dele) {
-      const f = c.fen().split(" ");
-      f[1] = dele;
-      f[3] = "-";
-      c = new Chess(f.join(" "), { skipValidation: true });
-    }
-    const ls = [...new Set(c.moves({ verbose: true }).filter((m) => m.captured && m.captured !== "k").map((m) => m.from + m.to))];
+    const ls = [...new Set(capturasDe(S.ch, minhaCor() === "w" ? "b" : "w").map((m) => m.from + m.to))];
     ameacas = { chave: k, ls };
     return ls;
   }
   var dica = null;
   var semMotor = false;
+  var aula = -1;
   var chavePos = () => S.cod + "|" + S.doc.jogo.n + "|" + S.doc.jogo.mov.map((x) => x.m).join(" ");
   iniciarMotor({
     pronto() {
       if (S && S.assento && !S.fora) desenharAviso();
     },
-    sugerir(chave, m) {
+    sugerir(chave, m, linhas) {
       if (!S || !S.assento || S.fora || !minhaVez() || chave !== chavePos()) return;
       if (!S.ch.moves({ verbose: true }).some((x) => x.from + x.to + (x.promotion || "") === m)) return;
-      dica = { chave, m };
+      dica = { chave, m, aulas: comAtaques(S.eu.nome) ? aulas(S.ch, linhas) : [] };
       desenharDica();
       desenharAviso();
     },
@@ -7398,9 +7536,11 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
   });
   var dicaAtual = () => dica && S && S.assento && minhaVez() && dica.chave === chavePos() ? dica.m : null;
   function pedirDica() {
-    if (!comAjuda(S.eu.nome)) return desenharDica();
+    if (aula >= 0 && !dicaAtual()) aula = -1;
+    const prof = comAtaques(S.eu.nome);
+    if (!comAjuda(S.eu.nome) && !prof) return desenharDica();
     if (!semMotor) aquecer();
-    if (minhaVez() && !dicaAtual() && !semMotor) pensar(chavePos(), S.doc.jogo.mov.map((x) => x.m), S.doc.cfg.min ? Math.max(200, Math.min(2e3, restante(S.doc, minhaCor(), Date.now()) / 40)) : 2500);
+    if (minhaVez() && !dicaAtual() && !semMotor) pensar(chavePos(), S.doc.jogo.mov.map((x) => x.m), S.doc.cfg.min ? Math.max(200, Math.min(2e3, restante(S.doc, minhaCor(), Date.now()) / 40)) : 2500, prof ? 5 : 1);
     desenharDica();
   }
   function seta(m, e) {
@@ -7416,15 +7556,38 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     return `M${x + u * 0.3 - v * e} ${y + v * 0.3 + u * e}L${bx - v * e} ${by + u * e}L${bx - v * a} ${by + u * a}L${X} ${Y}L${bx + v * a} ${by - u * a}L${bx + v * e} ${by - u * e}L${x + u * 0.3 + v * e} ${y + v * 0.3 - u * e}z`;
   }
   function desenharDica() {
-    const m = dicaAtual(), at = ataques(), g = $("dica");
+    const au = comAtaques(S.eu.nome) && dicaAtual() ? dica.aulas : [], a = aula >= 0 ? au[aula] : null;
+    const m = comAjuda(S.eu.nome) ? dicaAtual() : a && a.m, at = a ? [] : ataques(), g = $("dica");
     g.toggleAttribute("hidden", !m && !at.length);
     g.classList.toggle("ataque", !m);
     g.querySelector("path").setAttribute("d", m ? seta(m, 0.09) : at.map((x) => seta(x, 0.06)).join(""));
+    $("aula").hidden = !a;
+    if (!a) return;
+    $("aula").querySelector("h2").textContent = a.titulo[0].toUpperCase() + a.titulo.slice(1);
+    const p = $("aula").querySelector("p");
+    if (p.textContent !== a.texto) {
+      p.textContent = a.texto;
+      p.scrollTop = 0;
+    }
+    const bs = au.map((x, i) => {
+      const b = el("button", au.length > 1 ? "Jogada " + (i + 1) : "Jogada", i === aula ? "pri" : "");
+      b.setAttribute("aria-pressed", i === aula);
+      b.onclick = () => {
+        aula = i;
+        desenharDica();
+      };
+      return b;
+    });
+    $("aula").querySelector("nav").replaceChildren(...bs, $("fechaAula"));
   }
+  $("fechaAula").onclick = () => {
+    aula = -1;
+    desenharDica();
+  };
   function textoDica() {
     if (comAtaques(S.eu.nome)) {
       const n = new Set(ataques().map((m2) => m2.slice(2))).size;
-      return n ? ` ${n} ${n > 1 ? "peças suas" : "peça sua"} em risco.` : " Nenhuma peça sua em risco.";
+      return (n ? ` ${n} ${n > 1 ? "peças suas" : "peça sua"} em risco.` : " Nenhuma peça sua em risco.") + (!minhaVez() || semMotor ? "" : !dicaAtual() ? " Professor pensando." : dica.aulas.length ? ` Ideia: ${dica.aulas[0].titulo}.` : "");
     }
     if (!comAjuda(S.eu.nome) || !minhaVez()) return "";
     const m = dicaAtual();

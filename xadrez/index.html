@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Xadrez a dois">
 <meta property="og:description" content="Toque para entrar na partida. Cada um no seu celular, com conversa junto do tabuleiro.">
-<meta property="og:url" content="https://rttoledo777.github.io/futebol-manager/xadrez/"><meta property="og:image" content="https://rttoledo777.github.io/futebol-manager/xadrez/capa.png">
+
 <meta name="theme-color" content="#1f4fa3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231f4fa3' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M11 27v-3c2-2 3-4 3-7h-3v-3h2a5 5 0 1 1 6 0h2v3h-3c0 3 1 5 3 7v3z'/%3E%3C/svg%3E">
 <!--
@@ -185,6 +185,13 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
 #porta div{display:grid;gap:8px;width:min(340px,100%)}
 #porta button{background:#fff}
 #porta svg{width:96px;height:96px}
+#chamada2{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);width:min(380px,calc(100vw - 16px));background:#fff;border-radius:16px;box-shadow:0 8px 30px #14213d80;padding:14px;display:grid;gap:10px;text-align:center;font-size:19px;z-index:50}
+button.ver{background:var(--verde);color:#fff}
+#mic.mudo{background:var(--barro)!important}
+#acoes button.per{background:var(--barro);color:#fff}
+.ligado #rede::before{background:#6fe0a4}
+@media (max-width:420px){.ligado #placar{font-size:0}#acoes{gap:4px;padding-left:6px;padding-right:6px}}
+@media (max-width:345px){#acoes button{font-size:13px}}
 #nota{position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--tinta);color:#fff;border-radius:10px;padding:8px 16px;font-weight:600;z-index:40;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 </style>
 </head>
@@ -235,7 +242,7 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
 </main>
 
 <section id="mesa" hidden>
- <header id="topo"><button id="voltar" aria-label="Voltar ao início"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="placar"></b><span id="rede" role="status"></span><button id="som" aria-label="Som"></button></header>
+ <header id="topo"><button id="voltar" aria-label="Voltar ao início"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="placar"></b><span id="rede" role="status"></span><button id="mic" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/><path class="corte" d="M4 4l16 16"/></svg></button><button id="som" aria-label="Som"></button></header>
  <div class="jog" id="cima"></div>
  <div id="tab"><div id="casas"></div><div id="pecas"></div>
   <div id="promo" hidden><span>Trocar o peão por</span><div></div></div>
@@ -246,6 +253,7 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
  <button id="previa" aria-label="Abrir conversa"></button>
  <nav id="acoes">
   <button id="bChat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h16v12H10l-5 4v-4H4z"/></svg>Conversa<span class="n" hidden></span></button>
+  <button id="bVoz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span>Falar</span></button>
   <button id="bLances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6h2M5 12h2M5 18h2M11 6h8M11 12h8M11 18h8"/></svg>Lances</button>
   <button id="bEmpate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>Empate</button>
   <button id="bDesistir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4h12l-3 4 3 4H6"/></svg>Desistir</button>
@@ -260,6 +268,8 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
 <section id="porta" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#wn"/></svg><h2></h2><p></p><div></div></section>
 <dialog id="dlg"><h2></h2><p></p><div class="dois"><button id="dNao"></button><button id="dSim" class="per"></button></div></dialog>
 <div id="nota" role="status" hidden></div>
+<div id="chamada2" role="alertdialog" aria-label="Ligação" hidden><b></b><div class="dois"><button id="recusa" class="per">Recusar</button><button id="atende" class="ver">Atender</button></div></div>
+<audio id="audio" autoplay playsinline></audio>
 <script>
 (() => {
   var __create = Object.create;
@@ -2158,13 +2168,13 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
           for (i = 0; i < 32; i++) sk[i + 32] = pk[i];
           return 0;
         }
-        var L = new Float64Array([237, 211, 245, 92, 26, 99, 18, 88, 214, 156, 247, 162, 222, 249, 222, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16]);
+        var L2 = new Float64Array([237, 211, 245, 92, 26, 99, 18, 88, 214, 156, 247, 162, 222, 249, 222, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16]);
         function modL(r, x) {
           var carry, i, j, k;
           for (i = 63; i >= 32; --i) {
             carry = 0;
             for (j = i - 32, k = i - 12; j < k; ++j) {
-              x[j] += carry - 16 * x[i] * L[j - (i - 32)];
+              x[j] += carry - 16 * x[i] * L2[j - (i - 32)];
               carry = Math.floor((x[j] + 128) / 256);
               x[j] -= carry * 256;
             }
@@ -2173,11 +2183,11 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
           }
           carry = 0;
           for (j = 0; j < 32; j++) {
-            x[j] += carry - (x[31] >> 4) * L[j];
+            x[j] += carry - (x[31] >> 4) * L2[j];
             carry = x[j] >> 8;
             x[j] &= 255;
           }
-          for (j = 0; j < 32; j++) x[j] -= carry * L[j];
+          for (j = 0; j < 32; j++) x[j] -= carry * L2[j];
           for (i = 0; i < 32; i++) {
             x[i + 1] += x[i] >> 8;
             r[i] = x[i] & 255;
@@ -2310,7 +2320,7 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
           crypto_hash_BYTES,
           gf,
           D,
-          L,
+          L: L2,
           pack25519,
           unpack25519,
           M,
@@ -6112,10 +6122,10 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
       } catch {
       }
     }
-    ler(novo) {
-      const t = new Uint8Array(this.buf.length + novo.length);
+    ler(novo2) {
+      const t = new Uint8Array(this.buf.length + novo2.length);
       t.set(this.buf);
-      t.set(novo, this.buf.length);
+      t.set(novo2, this.buf.length);
       this.buf = t;
       for (; ; ) {
         const b = this.buf;
@@ -6299,6 +6309,235 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
   var resumo = (d) => [d.jogo.n, d.jogo.mov.length, d.jogo.mov.length ? d.jogo.mov[d.jogo.mov.length - 1].m : "", d.jogo.res ? d.jogo.res.por + d.jogo.res.v : "", d.chat.length, d.chat.length ? d.chat[d.chat.length - 1].id : ""].join("|");
   var notacao = (san) => san.replace(/[KQRN]/g, (l) => ({ K: "R", Q: "D", R: "T", N: "C" })[l]);
 
+  // src/voz.js
+  var STUN = window.XZ_STUN || [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }, { urls: "stun:stun.cloudflare.com:3478" }];
+  var L = null;
+  var ctx = null;
+  var vistos = /* @__PURE__ */ new Set();
+  var encerradas = /* @__PURE__ */ new Set();
+  var iniciarVoz = (c) => ctx = c;
+  var voz = () => L ? { fase: L.fase, mudo: L.mudo, t0: L.t0 } : null;
+  var mandar = (t, extra) => ctx.enviar({ t, c: L.id, m: aleatorio(5), ...extra });
+  function fase(f) {
+    L.fase = f;
+    ctx.mudou();
+  }
+  function repetir(fn, ms, max, fim2) {
+    const l = L;
+    clearInterval(l.rep);
+    let n = 0;
+    fn();
+    l.rep = setInterval(() => {
+      if (L !== l) return clearInterval(l.rep);
+      if (++n >= max) {
+        clearInterval(l.rep);
+        return fim2();
+      }
+      fn();
+    }, ms);
+  }
+  async function microfone() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection) {
+      ctx.nota("Este navegador não libera o microfone. Abra o jogo pelo link, no Safari ou no Chrome.");
+      return null;
+    }
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      ctx.nota(e && e.name === "NotAllowedError" ? "Microfone bloqueado. Libere nas permissões do navegador." : "Não consegui usar o microfone deste aparelho.");
+      return null;
+    }
+  }
+  var novo = (id, f) => ({ id, fase: f, mudo: false, t0: 0, mic: null, pc: null });
+  async function ligar() {
+    if (L) return;
+    const l = L = novo(aleatorio(6), "chamando");
+    ctx.mudou();
+    const mic = await microfone();
+    if (L !== l) {
+      if (mic) mic.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    if (!mic) return encerrar(false);
+    l.mic = mic;
+    repetir(() => mandar("chama"), 3e3, 14, () => {
+      ctx.nota("Ninguém atendeu");
+      encerrar(true);
+    });
+  }
+  async function atender() {
+    const l = L;
+    if (!l || l.fase !== "tocando") return;
+    clearTimeout(l.some);
+    fase("ligando");
+    const mic = l.mic || await microfone();
+    if (L !== l) {
+      if (mic) mic.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    if (!mic) return encerrar(true, "nao");
+    l.mic = mic;
+    criar();
+    try {
+      await l.pc.setLocalDescription(await l.pc.createOffer());
+      await reunir(l.pc);
+      if (L !== l) return;
+      repetir(() => {
+        if (!l.resp) mandar("oferta", { sdp: l.pc.localDescription.sdp });
+      }, 3e3, 8, () => {
+        if (!l.t0) falhou();
+      });
+    } catch {
+      if (L === l) falhou();
+    }
+  }
+  var recusar = () => encerrar(true, "nao");
+  function mudo() {
+    if (!L || !L.mic) return;
+    L.mudo = !L.mudo;
+    L.mic.getAudioTracks().forEach((t) => t.enabled = !L.mudo);
+    ctx.mudou();
+  }
+  function criar() {
+    const l = L, pc = l.pc = new RTCPeerConnection({ iceServers: STUN });
+    l.mic.getTracks().forEach((t) => pc.addTrack(t, l.mic));
+    pc.ontrack = (e) => {
+      const a = ctx.audio;
+      a.srcObject = e.streams[0] || new MediaStream([e.track]);
+      const p = a.play();
+      if (p) p.catch(() => {
+      });
+    };
+    const ver = () => {
+      if (L !== l) return;
+      const s = pc.connectionState || pc.iceConnectionState;
+      if (s === "connected" || s === "completed") {
+        clearTimeout(l.queda);
+        clearTimeout(l.limite);
+        clearInterval(l.rep);
+        if (!l.t0) l.t0 = Date.now();
+        if (l.fase !== "falando") {
+          fase("falando");
+        }
+      } else if (s === "failed") falhou();
+      else if (s === "disconnected") {
+        clearTimeout(l.queda);
+        l.queda = setTimeout(() => L === l && falhou(), 12e3);
+      }
+    };
+    pc.onconnectionstatechange = pc.oniceconnectionstatechange = ver;
+    l.limite = setTimeout(() => L === l && !l.t0 && falhou(), 25e3);
+  }
+  var reunir = (pc) => new Promise((r) => {
+    if (pc.iceGatheringState === "complete") return r();
+    const t = setTimeout(r, 2500);
+    pc.onicegatheringstatechange = () => {
+      if (pc.iceGatheringState === "complete") {
+        clearTimeout(t);
+        r();
+      }
+    };
+  });
+  function falhou() {
+    ctx.nota(L && L.t0 ? "A ligação caiu" : "A ligação não completou. Tentem os dois no Wi-Fi.");
+    encerrar(true);
+  }
+  function encerrar(avisar, tipo = "fim") {
+    const l = L;
+    if (!l) return;
+    if (avisar) mandar(tipo);
+    encerradas.add(l.id);
+    L = null;
+    clearInterval(l.rep);
+    clearTimeout(l.some);
+    clearTimeout(l.queda);
+    clearTimeout(l.limite);
+    if (l.pc) {
+      l.pc.onconnectionstatechange = l.pc.oniceconnectionstatechange = l.pc.ontrack = null;
+      l.pc.close();
+    }
+    if (l.mic) l.mic.getTracks().forEach((t) => t.stop());
+    ctx.audio.srcObject = null;
+    ctx.mudou();
+  }
+  async function recado(m) {
+    if (typeof m.c !== "string" || typeof m.m !== "string" || vistos.has(m.m)) return;
+    vistos.add(m.m);
+    if (vistos.size > 400) vistos.delete(vistos.values().next().value);
+    if (encerradas.has(m.c)) return;
+    if (m.t === "chama") {
+      if (L && L.id === m.c) {
+        if (L.fase === "tocando") {
+          alarme(L);
+          ctx.toque();
+        }
+        return;
+      }
+      if (L && L.fase === "chamando") {
+        if (ctx.assento() !== "g") return;
+        const mic = L.mic;
+        if (!mic) return;
+        clearInterval(L.rep);
+        encerradas.add(L.id);
+        L = novo(m.c, "tocando");
+        L.mic = mic;
+        return atender();
+      }
+      if (L) return;
+      L = novo(m.c, "tocando");
+      alarme(L);
+      ctx.mudou();
+      return ctx.toque();
+    }
+    const l = L;
+    if (!l || l.id !== m.c) return;
+    if (m.t === "nao") {
+      ctx.nota("Ligação recusada");
+      return encerrar(false);
+    }
+    if (m.t === "fim") {
+      if (l.t0) ctx.nota("Ligação encerrada");
+      return encerrar(false);
+    }
+    if (m.t === "oferta" && l.fase !== "tocando" && typeof m.sdp === "string") {
+      if (l.pc) {
+        if (l.minha) mandar("resp", { sdp: l.minha });
+        return;
+      }
+      if (!l.mic) return;
+      clearInterval(l.rep);
+      criar();
+      fase("ligando");
+      try {
+        await l.pc.setRemoteDescription({ type: "offer", sdp: m.sdp });
+        await l.pc.setLocalDescription(await l.pc.createAnswer());
+        await reunir(l.pc);
+        if (L !== l) return;
+        l.minha = l.pc.localDescription.sdp;
+        mandar("resp", { sdp: l.minha });
+      } catch {
+        if (L === l) falhou();
+      }
+    }
+    if (m.t === "resp" && l.pc && !l.resp && typeof m.sdp === "string") {
+      l.resp = true;
+      try {
+        await l.pc.setRemoteDescription({ type: "answer", sdp: m.sdp });
+      } catch {
+        if (L === l) falhou();
+      }
+    }
+  }
+  function alarme(l) {
+    clearTimeout(l.some);
+    l.some = setTimeout(() => {
+      if (L === l && l.fase === "tocando") {
+        ctx.nota("Ligação perdida");
+        encerrar(false);
+      }
+    }, 9e3);
+  }
+
   // src/app.js
   var $ = (id) => document.getElementById(id);
   var mem = {};
@@ -6349,13 +6588,13 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
   var tEnvio = 0;
   var ultPing = 0;
   var ac = null;
-  var mudo = !!guarda.ler("mudo");
+  var mudo2 = !!guarda.ler("mudo");
   function tocar(tipo) {
-    if (mudo) return;
+    if (mudo2) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === "suspended") ac.resume();
-      const notas = { lance: [[320, 0, 0.07]], toma: [[220, 0, 0.08], [160, 0.05, 0.1]], msg: [[740, 0, 0.08], [990, 0.09, 0.1]], xeque: [[520, 0, 0.09], [520, 0.13, 0.12]], fim: [[392, 0, 0.16], [494, 0.16, 0.16], [587, 0.32, 0.32]] }[tipo];
+      const notas = { lance: [[320, 0, 0.07]], toma: [[220, 0, 0.08], [160, 0.05, 0.1]], msg: [[740, 0, 0.08], [990, 0.09, 0.1]], xeque: [[520, 0, 0.09], [520, 0.13, 0.12]], chama: [[660, 0, 0.18], [880, 0.2, 0.18], [660, 0.4, 0.18], [880, 0.6, 0.22]], fim: [[392, 0, 0.16], [494, 0.16, 0.16], [587, 0.32, 0.32]] }[tipo];
       for (const [f, t, d] of notas) {
         const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + t;
         o.type = tipo === "lance" || tipo === "toma" ? "triangle" : "sine";
@@ -6378,8 +6617,8 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
     }
   }, { once: true });
   function desSom() {
-    $("som").innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>${mudo ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M17 8.5a5 5 0 010 7M19.5 6a9 9 0 010 12"/>'}</svg>`;
-    $("som").setAttribute("aria-label", mudo ? "Ligar o som" : "Desligar o som");
+    $("som").innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>${mudo2 ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M17 8.5a5 5 0 010 7M19.5 6a9 9 0 010 12"/>'}</svg>`;
+    $("som").setAttribute("aria-label", mudo2 ? "Ligar o som" : "Desligar o som");
   }
   var tNota;
   function nota(t) {
@@ -6404,6 +6643,7 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
   var convite = null;
   function inicio() {
     fecharPaineis();
+    encerrar(true);
     if (S) {
       if (S.assento) ping(true);
       S.net.fechar();
@@ -6453,7 +6693,7 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
     } catch {
     }
   }
-  function criar() {
+  function criar2() {
     const nome = pegarNome();
     if (!nome) return;
     const cor = document.querySelector("[name=cor]:checked").value, min = +document.querySelector("[name=min]:checked").value;
@@ -6564,7 +6804,11 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
   }
   function receber(sub, m) {
     const lugar = sub[0];
-    if (!m || typeof m.pid !== "string" || !["h", "g", "hp", "gp"].includes(sub)) return;
+    if (!m || typeof m.pid !== "string" || !["h", "g", "hp", "gp", "hv", "gv"].includes(sub)) return;
+    if (sub[1] === "v") {
+      if (S.assento && !S.fora && S.ele && lugar !== S.assento && m.pid === S.ele.pid) recado(m);
+      return;
+    }
     if (sub.length === 2) {
       if (!S.assento || lugar === S.assento) return;
       const antes2 = presente();
@@ -6584,6 +6828,7 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
     if (S.fora) return;
     if (lugar === S.assento) {
       if (m.pid !== S.pid && (m.eu.ep > S.eu.ep || m.eu.ep === S.eu.ep && m.pid < S.pid)) {
+        encerrar(true);
         S.fora = true;
         return porta("Partida aberta em outro aparelho", "Este lugar está sendo usado em outro celular ou computador.", [["Jogar neste aparelho", () => {
           const c = S.cod;
@@ -6855,11 +7100,11 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
     }
   }
   function desenharPecas() {
-    const novo = /* @__PURE__ */ new Map();
-    for (const l of S.ch.board()) for (const p of l) if (p) novo.set(p.square, p.color + p.type);
+    const novo2 = /* @__PURE__ */ new Map();
+    for (const l of S.ch.board()) for (const p of l) if (p) novo2.set(p.square, p.color + p.type);
     const sobra = [], falta = [], prox = /* @__PURE__ */ new Map();
-    for (const [sq, p] of pecas) novo.get(sq) === p.t ? prox.set(sq, p) : sobra.push([sq, p]);
-    for (const [sq, t] of novo) if (!prox.has(sq)) falta.push([sq, t]);
+    for (const [sq, p] of pecas) novo2.get(sq) === p.t ? prox.set(sq, p) : sobra.push([sq, p]);
+    for (const [sq, t] of novo2) if (!prox.has(sq)) falta.push([sq, t]);
     for (const [sq, t] of falta) {
       const i = sobra.findIndex(([, p2]) => p2.t === t);
       let p;
@@ -6905,7 +7150,8 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
     if (!S) return;
     const on = S.net.online, r = $("rede");
     r.className = on ? "ok" : "";
-    r.textContent = on ? "Conectado" : "Conectando";
+    const v = voz();
+    r.textContent = v && v.fase === "falando" ? "Em ligação " + mmss(Date.now() - v.t0) : on ? "Conectado" : "Conectando";
     if (S.assento) desenharAviso();
   }
   function desenharVivo() {
@@ -7009,6 +7255,7 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
     $("bEmpate").hidden = $("bDesistir").hidden = !!f;
     $("bRevanche").hidden = $("bInicio").hidden = !f;
     $("bEmpate").disabled = !S.ele || !S.doc.jogo.mov.length || ofertaMinha() || S.eu.of && S.eu.of.n === n && S.eu.of.ply === S.doc.jogo.mov.length;
+    $("bVoz").disabled = !S.ele;
     $("bDesistir").disabled = !S.ele || !S.doc.jogo.mov.length;
     $("bRevanche").disabled = S.eu.re >= n;
     $("bRevanche").classList.toggle("dest", S.eu.re < n);
@@ -7026,6 +7273,46 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     $("zap").href = "https://wa.me/?text=" + encodeURIComponent(textoConvite());
     $("convp").textContent = "Quem tocar no link entra direto nesta mesa.";
   }
+  iniciarVoz({
+    enviar: (m) => {
+      if (S && S.assento && !S.fora) S.net.publicar(S.assento + "v", { pid: S.pid, ...m }, false);
+    },
+    assento: () => S && S.assento,
+    audio: $("audio"),
+    nota: (t) => nota(t),
+    toque: () => {
+      tocar("chama");
+      try {
+        navigator.vibrate && navigator.vibrate([250, 120, 250]);
+      } catch {
+      }
+    },
+    mudou: desenharVoz
+  });
+  function desenharVoz() {
+    const v = voz(), f = v && v.fase, b = $("bVoz");
+    $("chamada2").hidden = f !== "tocando";
+    if (f === "tocando") $("chamada2").querySelector("b").textContent = nomeDele() + " está ligando";
+    b.classList.toggle("per", !!v && f !== "tocando");
+    b.querySelector("span").textContent = !v || f === "tocando" ? "Falar" : f === "falando" ? "Desligar" : f === "chamando" ? "Chamando" : "Ligando";
+    b.setAttribute("aria-label", !v || f === "tocando" ? "Ligar por voz" : "Encerrar a ligação");
+    $("mic").hidden = f !== "falando";
+    $("mesa").classList.toggle("ligado", f === "falando");
+    $("mic").classList.toggle("mudo", !!v && v.mudo);
+    $("mic").setAttribute("aria-label", v && v.mudo ? "Ligar o microfone" : "Desligar o microfone");
+    $("mic").querySelector(".corte").style.display = v && v.mudo ? "" : "none";
+    desenharRede();
+  }
+  $("bVoz").onclick = () => {
+    const v = voz();
+    if (v && v.fase === "tocando") return atender();
+    if (v) return encerrar(true);
+    if (!presente()) return nota(nomeDele() + " está fora da mesa agora");
+    ligar();
+  };
+  $("atende").onclick = atender;
+  $("recusa").onclick = recusar;
+  $("mic").onclick = mudo;
   function terminar(v, por) {
     mudeiJogo({ res: { v, por, ply: S.doc.jogo.mov.length, at: Date.now() } });
     tocar("fim");
@@ -7047,10 +7334,10 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
   $("bInicio").onclick = sair;
   $("voltar").onclick = sair;
   $("som").onclick = () => {
-    mudo = !mudo;
-    guarda.por("mudo", mudo);
+    mudo2 = !mudo2;
+    guarda.por("mudo", mudo2);
     desSom();
-    if (!mudo) tocar("lance");
+    if (!mudo2) tocar("lance");
   };
   $("copiar").onclick = async () => {
     const t = textoConvite();
@@ -7143,7 +7430,7 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
   $("forma").onsubmit = (e) => {
     e.preventDefault();
     if (convite) $("aceitar").onclick();
-    else criar();
+    else criar2();
   };
   $("aceitar").onclick = () => {
     if (pegarNome()) abrir(convite);
@@ -7201,7 +7488,10 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
   addEventListener("pageshow", (e) => {
     if (e.persisted) voltei();
   });
-  addEventListener("pagehide", () => ping(true));
+  addEventListener("pagehide", () => {
+    encerrar(true);
+    ping(true);
+  });
   addEventListener("hashchange", () => {
     const c = lerCodigo(location.hash.slice(1));
     if (c && (!S || S.cod !== c)) entrarPorLink(c);

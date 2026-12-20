@@ -202,7 +202,7 @@ button.ver{background:var(--verde);color:#fff}
 #acoes button.per{background:var(--barro);color:#fff}
 .ligado #rede::before{background:#6fe0a4}
 @media (max-width:420px){.ligado #placar{font-size:0}#acoes{gap:4px;padding-left:6px;padding-right:6px}}
-@media (max-width:345px){#acoes button{font-size:13px}}
+@media (max-width:345px){#acoes button{font-size:13px}#mesa #aviso.prof p{font-size:13.5px;line-height:1.18}}
 #nota{position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--tinta);color:#fff;border-radius:10px;padding:8px 16px;font-weight:600;z-index:40;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 </style>
 </head>
@@ -6628,15 +6628,190 @@ button.ver{background:var(--verde);color:#fff}
     falhas = 0;
   }
 
+  // src/livro.js
+  var livro_default = [
+    ["Abertura do Peão do Rei", "Ocupa o centro e abre caminho para a dama e o bispo.", "a82q7o.a 1p8tlo9.1 qv1edm.0 1ybmtyr.0 1na60er.0 1gingvj.0 1io4cot.0 15najki.1 1198il2.0 1md5xsq.2 1tvyh76.1 1hve1yf.0 n4y9dr.0 1eb5ib4.0 au4t6w.0 10a33m8.0 6d4m2u.0 w9lcw8.0 ii9o1o.0 1x2spm6.0 1ijroyy.0 1qewed.1 14y54ja.0 fovhgr.1 1yxzokp.0 eamd72.0 1scz4ej.0 1ws78v5.0 r6eo8a.0 1cts5hp.1 1ie1dsu.1 vp39ps.0 2niwfw.0 1l21atc.2 nh0g6o.1 1sr2ye5.0 1p36giy.0"],
+    ["Defesa Nimzowitsch", "O cavalo em c6 pressiona d4 e convida as brancas a ocupar o centro.", "1q4v9bx.5 1vcn9oa.4 1sbvqib.0 ogra6f.1 weka39.0 g1dpnw.3 1jdwf13.2 102424y.0 1tpl97d.0 1aef330.0 199x8y5.0 oqcs6v.0 1pmgabq.0 1aqffrr.3 zxu6vm.0 rrruw.0 1s7ywzg.0 1ydc7zu.0 1ixf6oi.0 1u51jlj.0 146yv94.0 1iouhlj.0 uz86cg.0 mq3gax.0 15osuu7.0 x4a72n.0 r1ju12.0 4j88nd.3 3dzynw.0 1bs8n7g.0 s75iao.3 1dkrjse.2 16g5wzl.0 6vn165.0 1q0wbst.0 1v3s9p2.0 ys0y7d.0 1mviyb5.0 3dhzwl.1 1bvhd1o.0 125b56c.0 5h8ru7.0 vkl2hl.0"],
+    ["Defesa Owen", "O bispo em b7 pressiona e4 pela grande diagonal.", "1whuutv.2 15ocsmx.0 122mjkg.0 b6iy7b.0 fbgifk.0 12sads2.0 1yg4e7p.0 3pqnyb.0"],
+    ["Defesa Pirc", "Deixa o centro para as brancas e prepara o contra-ataque com o bispo em g7.", "1xe1avf.5 1pznjz4.5 w1l1a3.5 1gux1ik.0 1y5r1bj.4 1xgj64k.1 1fgusqn.0 1mp3140.0 aocooi.0 1yr6rja.0 1jw409q.0 1jvxvr4.0 9w8kmu.0 5j2eia.2 jng7ul.2 msli66.2 1ebir6c.0 j9m2ak.0 19ydaae.0 c6s898.0"],
+    ["Abertura Van Geet", "O cavalo em c3 apoia e4 e d5.", "1lbjh9d.1 14eonq5.0 1b7yahw.4 11dfbra.0 1law7hv.0 1tmyqu5.0 mt6din.0 1r8m40r.0 83sv5s.0 5lm0q3.0 1bfvavh.0 1fiwwp0.0 pkpc5.0 1mcke4y.0 1shm92b.0 19si9lr.0 14xeamd.0 1tucfgt.0 bo6fhw.0 q5u2uy.0 1vif1j0.0 51p4i1.1 w6gq95.1 n4wty8.0 11suk6x.3 11la438.0 st66ow.0 17e2k7.0 6vfs9z.0 2ctqu8.0 1oy02qw.0 1568f0r.0 1ghtjda.0"],
+    ["Defesa Escandinava", "Desafia o peão de e4 no primeiro lance e abre o centro.", "1tmlbv3.5 1nmlpha.0 1t82la5.2 6y4k89.0 ozkmvs.1 6fumx7.0 13j82ia.0 6hirb0.1 r7rnl8.0 17zqh8l.0 1s8zu7c.0 tn5b0l.2 1si4h30.0 n9iu25.0 1kcg7mj.0 u33ahd.0 jkylme.0 1581ub3.3 1bqp7yu.0 b1hiid.2 sz4dzf.2 1nsd66n.4 1b28aw0.0 13hk6ho.3 1l4qgrj.0 ethdsb.0 9f81mj.0 1k24l02.0 1hb4ce1.0 1h0mhst.0 1s82pmj.0 1uqfif9.0 vtn0y1.0 153rphc.1 tytlwt.0 1j1wtyv.0 1rzzgbh.1 1drhv.0 12neinh.0 16l6le.0"],
+    ["Escandinava, variante Clássica", "O bispo em f5 sai antes de fechar o centro com e6.", "yxknxl.1"],
+    ["Escandinava, variante Moderna", "O cavalo em f6 vai recuperar o peão sem expor a dama.", "r8i0gm.4 el6p7j.4 t70iun.0 1y8bnba.0"],
+    ["Defesa Alekhine", "O cavalo provoca o avanço dos peões brancos, que depois viram alvo.", "7ab5bf.5 1kfg52l.1 n9gy7h.0 1pa0ey.0 19zv6s6.1 gmk1v4.0 1jnq9fx.0 1dl9lh4.0 rhpo7s.1 sb94og.0 fodl4o.0 11pdeen.1 1cjhc6f.0 ry5zn1.0 ub5p7n.5 1g6rhpz.2 8y49n4.0 5hu7cb.0 1u4qtsg.0 3rsfqs.0 1jy34bk.0 z8z77f.0 16ajklg.3 111bin8.2 1bseuqp.1 154u87u.0 1o4e1de.0 7kwhes.4 26pwov.4 15cvj9c.3 18670b8.0 1o6yupt.1 9gf3hb.0 7a1dq9.0 1t911su.3 y92p87.0 1oba2tr.0 9r4spj.0 153p1qq.0 nhagmo.1 b6d9ty.0 wsb11l.0 12x3vtu.0 j8abfe.0 1kogdlr.0 1avkbog.3 1rvav59.1 1yh1qm2.0 1gg4vey.0 pjr2h3.0 11r71sd.0 10bmdpq.1 3ooijt.0 s7cpth.2 ifw0t2.0 1uzqr9k.0"],
+    ["Defesa Moderna", "Fianqueto primeiro, ataque ao centro depois.", "1321k59.5 1oyt9xb.5 15u5n40.0 qw3gdc.1 o49pzn.0 1f02bxw.0 1jllbwc.0 1721i8p.0 bkmajv.0 1bxwmx9.0 vato44.0 d09ip3.3 10n8dod.0 1u7h0cz.0 ua2njl.1 1rdbmo1.0 bncja2.0 jb3dip.0 1xo84xd.2 s7m2v6.4 17tnxti.1 ss0g3w.1 1o79k8x.1 1uf2sua.0 17ly7xg.0 4yif3i.0 an98v6.0 19ihlzh.2 1hqkqcx.0 f0jx4b.1 160dewu.0 6egi4t.0 l9b0za.0 fqaxdh.2 134t2ap.0 c5shg4.2 bj7oia.0 1qorg97.0 2nbdjf.0"],
+    ["Pirc, ataque Austríaco", "O peão em f4 forma um centro agressivo.", "10vkt88.3 1mebgnn.2 i97ror.0 1ndbgvs.0 1bqhcrk.0 ffn5k8.1 pff5to.0 12gvuyy.0"],
+    ["Defesa Caro-Kann", "Apoia d5 com o peão de c e mantém o bispo de c8 livre.", "1uvnrpp.6 1a8vyie.3 14598fh.3 gf01ui.2 bzcu69.2 c0wlve.0 r0wplz.0 1gipaux.0 164s2as.0 1f9p5jw.0 s8d10m.1 mfk0ch.0 1ut0zj.0 1kj18ui.1 188d1be.0 8zrlog.0 190qiwa.0 1g4d4bz.0 a3niwe.1 y2nh0t.0 1bk88is.1 1ntcbou.0 1cz0iyc.0 w01rm5.0 quk01a.1 1jam6lt.0 1kw97co.0 7tahaw.0 1xqkypq.2 ewlvon.1 ak9xyg.0 dp1u2b.0 dd3stm.6 b72q8l.6 7yo7z4.0 qtrojx.1 wp2do7.0 1bebi4z.0 3tvzp6.1 36riwf.0 1bar5qb.0 1jc11st.0 x9wkyw.0 16znwg2.0 3e76vg.4 9hwgtn.0 f2lvbg.0 a0x67w.3 191x36y.3 1q56ttg.0 19mt4td.0 16xq8zj.0 17i1y0s.0 1i65dgf.0 pvp0fd.0 3r8xai.4 of7ri3.0 1qbvkad.1 1jr08qx.0 9cbmwb.0 1c5bzlb.0 xc80b.0 154iv5t.3 1rv5ejm.0 184v2om.1 13d8m8h.0 13ynoti.0 8p9fct.1 1m8x94o.0 1m0ovi1.0 xyzzwe.0"],
+    ["Caro-Kann, variante do Avanço", "O peão em e5 ganha espaço. O bispo preto sai para f5.", "scrwhc.3 lx7bxe.0 1oxbsgv.0 10u0c6m.0 1c9xvo6.0 1pue5l8.0 jfa5k8.0 1y5toxa.1 kyan34.0 1ayp25p.0"],
+    ["Caro-Kann, variante das Trocas", "Estrutura simples, com planos claros para os dois lados.", "bg9fcx.4 j4g255.4 s1xy5q.0 fpbdo1.0 11z69bg.0 1hs5226.0"],
+    ["Caro-Kann, ataque Panov", "O avanço c4 abre o centro e dá jogo ativo.", "5rfp4i.4 1klzfh4.3 18lo6r6.0 43g1qh.3 usrvoh.0 1j7rgmt.0 matmvn.0 h5hdj9.0 1x14err.1 1kg083v.0 o2spd7.0 oxtbz4.0 1iypyyx.1 h8cyl4.0 1gos0uh.0"],
+    ["Caro-Kann, variante Clássica", "O bispo em f5 sai antes de fechar a cadeia com e6.", "45p59z.3 i18lxg.0 1qgou4m.2 ktuy9k.0 f78rjn.2 rd71qt.0 159uycz.0 4etxrq.1"],
+    ["Defesa Siciliana", "Luta pelo centro pela coluna c e cria um jogo desequilibrado, com chances para os dois.", "30w675.8 1k6h0uo.0 15vorik.0 1a2qghe.0 ayzzrc.0 1fc1wuc.1 1450jxv.0 1haipmg.0 58kqez.0 3z7ksa.0 ibdif6.0 oyaov0.0 k5obt4.1 hjcel9.0 hqpj6i.0 1r26hpk.0 sdbh94.0 5mu3zc.0 1vfw5ta.1 23y6p4.3 un76rv.0 l4uo0f.0 1usbtkl.0 73us9t.2 1dfjeen.0 xzg286.0 kcl4l.0 195zd56.0 sv42i5.0 oxluia.3 ps2mo1.1 6sbnyw.0 fcue0v.1 c9bsfx.0 1nkea7b.0 9j9xzi.0 1ymzjd6.0 yd3pg3.1 2mzeex.0 xycv20.0 6c1ijy.0 1rpzwqd.0 1owskwy.1 9wtrso.0 o2wi3c.0 16dfgnv.0 wlemwk.0 6kzn04.0 1777qa2.1 fs7baw.0 4s3scg.8 1usxyud.0 nhtzbl.1 h0nl3z.0 qdqpii.0 1res0rn.0 1i0kyk9.3 1i2y4zk.3 1cj6kdh.3 1vqdkkr.0 exsmhp.0 16z3lin.0 1er1a63.0 5mzo41.0 1nmvtcl.0 13hm7yj.4 12i7lh6.0 1bwj36a.0 ok701g.1 1gfqvk7.0 rwb3a9.0 28o396.2 ihux8v.0 gsebkf.0 bodm73.0 i643ta.0 8wipuy.0 1vcs01s.0 1pdhxxy.2 1l2o0f9.0 1lgwpvg.0 bpe5fl.0 vu4shv.0 3wg20m.0 16d0k9q.0 2t566n.2 kd6w5a.1 1y36chu.1 10xtyya.0 1a2bybd.0 b2ina1.6 r636qw.0 1czfx5z.0 191a1qp.0 133bbqh.0 b006uf.0 3jy213.1 1i95alz.0 18kraff.0 t9uppw.2 1jmld2x.0 elwldt.5 o256kr.3 1g1rc4y.5 kxtqq4.0 1anokob.0 vfuny.0 l06pm7.0 pkq9q5.0 1w9bmvv.0 1joj22r.1 35g89v.0 61ophs.0 iotrr1.0 cihykw.0 167sz4r.2 sntyte.0 hlikb5.0 ynnmu3.0 1vba5ll.0 10d3qay.6 1m3pdao.6 yayisx.0 198o3ty.1 5qrlza.1 1ej2xpw.0 1on83mp.0 1apalqz.6 1s187xb.1 11zslr7.0 1oe37en.0 1umi9ra.0 13tg9mm.1 1t9zmyz.0 d1fwwo.0 7f61yx.6 1why7zk.1 vz42w2.0 sodeaf.0 1tbgoz8.0 1bpubg8.0 1hemo1m.0 rflak7.1 oltnnz.0 a0soay.0 158j8to.4 b48hfd.0 15s5dwf.1 sfx0vc.0 cs65s9.4 1xm2ch8.0 1y8wnpl.0 nnfn4o.0 6junzo.0 66i0h9.2 1w3dd65.0 z13k03.0 dcp7xq.3 11tdwgg.0 1b2ajtl.2 w5d6c3.0 rvpsgr.1 1japeyt.2 jtdf2v.1 dvoi43.1 c5cfbv.0 393zlc.0 r7xnvz.0 i93h7y.0 wb9gbv.2 x0juis.1 1h4ww38.0 1hc93to.0"],
+    ["Abertura Bird", "O peão em f4 controla e5 e prepara jogo na ala do rei.", "v08s64.0 1nj0rr6.4 jmu52w.0 5u4bb7.0 tisgj3.3 1waeeg.1 1p73s7h.0 1g6mw0s.0 1gxdhp9.0 5kk86v.0 1sh3l85.0 l2ycez.0 3v96ym.0 sf8vrk.0 qh7r6t.0 yx12iu.0 1wxq0o4.0 19nt6ap.0 lu9zrh.0 87it5g.1 1dqzcql.3 1k5regc.0 8nbyt1.0 9bb804.0 sc2f0u.0 k8afi4.1 17aj68r.0 98zoyp.0"],
+    ["Siciliana, Gambito Smith-Morra", "Dá um peão para abrir linhas e se desenvolver mais rápido.", "1piriem.5 19wmqu3.4 4a9ahb.4 1tq1arv.0 oxfdqe.0 ukb8as.0 op6u5w.0 3jevsa.0 vo5488.0 1pzj78c.0 1kaqox2.0 1tx1puo.0 2ad7so.0 674p96.0 1640xec.0 9hx1bo.0 12j06im.1 bv6nn8.0 1kb8kkk.1 elhs6c.1 jlnjoa.0 1q777j0.1 1ez8kpm.0"],
+    ["Siciliana, variante Alapin", "O peão em c3 prepara d4 para formar um centro completo.", "1m4nawq.3 11mtn80.0 1nvaz6n.2 u292sg.0 yoejra.1 1d7monr.1 1grahoy.0 wix6rc.0 32pyj1.0 1b0cias.0 1yj9swi.1 y1vo8b.0 1suney9.0"],
+    ["Siciliana Fechada", "Mantém o centro fechado e prepara ataque na ala do rei.", "5nmzwq.4 mq6rbv.2 8bl7p4.1 19seft7.1 bn0v2g.0 1xs2roi.0 1tvlvps.0 11hl2ic.0 1oxswng.0 w9lqtp.0 sgd9j0.0 k40gfn.4 x7luh5.3 vqs7x.3 1mz6640.3 1mxmtoa.0 108jhfd.2 1d82apk.1 1ob1jzx.0 5yw08f.0 n0zve7.1 78qbj6.0 1ughold.2 gyjywz.0 b0zmfz.0 1n0dohl.1"],
+    ["Siciliana, variante Rossolimo", "O bispo em b5 pressiona o cavalo e evita a teoria da Siciliana Aberta.", "1ls1jq.3 153mvhr.0 cytc98.0 zcjxtr.2 yzjm4a.0 uj8ws2.0 zzcrco.0 w18bmi.0"],
+    ["Siciliana, Dragão Acelerado", "Prepara o bispo em g7 e guarda a chance de jogar d5 de uma vez.", "khb24b.3 16o0hkb.0 g917qu.2 10psf0m.1 alptyc.2 1gwh98x.0 1yz4h1t.2 147sfur.0 jj7c7g.1 okxa8r.0"],
+    ["Siciliana Aberta", "As brancas abrem o centro e ganham desenvolvimento rápido.", "1ykkjkw.5 krxntm.5 61xzm.5 2w0vq3.4"],
+    ["Siciliana, variante Sveshnikov", "O avanço e5 ganha tempo no cavalo e dá jogo ativo, em troca de uma fraqueza em d5.", "4tr4gn.3 rs03vp.0 1u2yhdz.0 takkji.0 gpswkq.0 1qikqw9.2 183sz9d.1 1a4thvg.0 boks1b.0 3e0y4r.0"],
+    ["Siciliana, variante do Dragão", "O bispo em g7 domina a grande diagonal e mira a ala da dama.", "17upyqf.0 lnm5ll.0 l8bmpn.5 2feod0.2 1m17w3e.0 1goettw.1 3tnrmt.0 w1cqqi.4 hooeek.1 1gl3rh3.2 565l8i.0 106g2ca.1 x4rclv.0 1swmd5y.0 brcj09.0 wkyxhz.0 139amko.0 rmj4ce.0 r41172.2 1i6rx2t.2 13ljnv7.1 1ukko55.0 1vh4z7c.0 1vctrk7.2 e6x62s.4 1grqgsp.0 g3rokr.3 kfjeip.4 p2x2gb.0 ezua98.0 sh5v75.0 rr5ql5.1 qz1ej1.0 h7mivm.3 1j1uhv3.3 1qjwx9a.0 bs3t7f.0 r4fajf.2 pjqw6g.0 14dkqa4.1 krqawh.0 jzgu1b.1 12sqym4.0"],
+    ["Siciliana, variante Kan", "O peão em a6 controla b5 e mantém os planos em aberto.", "a1xd3u.1 1i3a5sb.3 1isfj63.1 11jpb02.0 1xc0lzf.0 1pyghck.2 r3o24j.0 meh4ay.2 1j38icd.0 1gfl72t.0 1h9y02u.2 1yc7v7a.0 rvow4b.2 9st67a.0 qck9zy.0"],
+    ["Siciliana, variante Taimanov", "Estrutura flexível, com a dama pronta para c7.", "197r3hf.4 dwmy49.0 a6a818.0 1fmw3dw.1 qb94oe.3 1ilxydh.0 zlte3v.2 166cqjs.0 jr6ui.1 1mpke02.0"],
+    ["Siciliana, variante Moscou", "O xeque em b5 simplifica e evita a Najdorf.", "tv0zn4.2 3pd0te.0 b0ohq9.0 16jrud4.0 1t3ud85.1 166wa3m.0"],
+    ["Siciliana, variante Clássica", "Desenvolve os dois cavalos e pressiona o centro.", "1iv69uv.5 cwxk2e.0 rg4x3d.0 1i81026.3 bb8gzs.2 1rj6md5.0"],
+    ["Siciliana, variante Scheveningen", "Peões em d6 e e6 formam um centro pequeno e flexível.", "f363r1.3 1in1k9o.0 1dci2go.0 149noiq.0 10tuj2c.0 17cpd12.1 gpi28u.0 mpj5ku.1 1qow2f1.0 ypdd1t.1 zpzpdx.0 1xjexy5.1 lr8hh7.0 1oc3p2m.0 1f2espz.0 1gk60oa.0 ydxxw6.0 1vz5a4u.1 gtq9hq.0 frvgu8.0"],
+    ["Siciliana, variante Najdorf", "O peão em a6 controla b5 e prepara jogo na ala da dama.", "b9q2z7.0 14f5ojr.5 1eaetcg.0 q1e7b6.0 148fd8e.3 16jdg0g.0 1uykoxi.0 w61mma.0 117h0j0.0 1jyn2s9.0 1jl82lq.1 14s1lp3.0 cligqm.0 9tj112.0 1g8vr1k.2 14pub7c.0 3xzurl.0 3h39i8.0 w59fag.1 x5m7bg.3 1qtla14.0 ysm02x.3 yle7le.3 15sc0h1.0 1ye9dlf.1 15r13zi.0 xto6ur.0 1otv2if.1 pulch3.2 1moik1x.0 163zzw9.0 vxe07d.1 175e9kd.0"],
+    ["Gambito Blackmar-Diemer", "Dá um peão para abrir linhas e atacar rápido.", "1vpzxpg.5 1fwgwn4.5 1uisof1.4 1hc29tg.2 180akb0.0 1lghwhz.0 m67eyl.0 ytwnps.0 16vkcvm.1 1higcc3.0 1sfjmm2.0 mvqw2o.1 1apsg5e.0 n8oerm.0 myda2o.0 ep821s.0 z1zr74.0 pvg2cz.0 1tsp2pg.0 pgncp8.2 o8mwrt.0 19ejj0b.0 cnrs1p.0 4qm6ge.0 1vmaaun.0 i9ueht.0 wtwgcj.0 zu4g2a.2 1amqw98.0 rj1602.0 r3eumb.0 1d5jqp7.0 dc45i3.0 1gv89yg.0 1ktsqrx.0 g2v3fy.0 1eyjbpc.1 17uqg21.0 y91qj.1 1w9tur.0"],
+    ["Jogo Fechado", "As pretas ocupam d5, seguram o avanço e4 e disputam o centro.", "25m2g5.8"],
+    ["Abertura do Peão da Dama", "Ocupa o centro com o peão de d, que já nasce protegido pela dama.", "1u2676c.1 mc5ie7.1 mw48ru.3 1rkp653.1 ktnkhl.0 2a1g6l.0 1l7lmvp.0 1yeg6rl.0 1yhuf51.0 ei44mx.0 1hogjue.0 ha3t8k.1 oke3db.0 mpk7e0.0 1cndli2.0 ygufua.0 h2xzzf.0 16c1s0h.0 1e9g8ml.0 1yj8jsf.1 1af9sl7.0 twsmpv.5 1nvaoo4.1 19h1gdp.1 1erv1qb.0 1qhmts7.0 1qkdajk.5 rrq1tu.3 1ediqg0.1 hwkvpk.0 1s6sonr.2 1ak4t5i.1 zfz0nh.0 19xekwj.0 1toscbp.1 197zvn2.0 1nge5u0.0 1qxvwzu.0 4z61q3.0 1wkq6z1.1 6aeteq.0 l87c44.3 1de763j.0 1t8vjkj.0 111wc6x.3 1ts022u.2 elgfe6.2 905srf.1 x91eu2.0 px0rwg.0 17tpeuk.0 15sonvo.0 1bf6awy.0 z0j4kq.a 3utvad.0 184220b.4 5ivm3l.3 1hwk8qh.1 1300lp7.0 1b031hh.3 4kg5vy.0 10je9n9.0 rmv1us.0 kirsue.2 12aobct.1 1suvito.0 11mqc1m.0 1to6s29.0 eng01x.1"],
+    ["Sistema Londres", "Bispo em f4 logo cedo e peões em e3 e c3.", "18jsof4.2 1igshhb.2 1o3fuhx.0 opo03m.1 57zyr4.0"],
+    ["Sistema Jobava", "Cavalo em c3 e bispo em f4, de olho na casa c7.", "1go04c4.1 gqczl5.0 17zfffr.0 so95ii.0"],
+    ["Ataque Richter-Veresov", "Cavalo em c3 e bispo em g5 para preparar e4.", "foijlk.3 xxyxnv.1 1i2rli1.0 d38v09.0 ej9fus.0 120if9e.1 yrtuel.0 rfay8h.0"],
+    ["Sistema Londres", "Bispo em f4 e peões em e3 e c3. Plano firme contra quase tudo.", "3zgfdc.0 sop0li.2 3gfezg.2 1ezzwk2.1 1h24wmc.0 1fgp88x.0 abmgqc.1 g1nxl7.0 rqkgyw.0 zhljgs.2 1e8xh1k.2 1tbda1f.2 lu870e.0 6usrgw.1 cr22lv.0 1yus7c.0"],
+    ["Gambito da Dama Recusado", "As pretas seguram o centro com e6 e completam o desenvolvimento com calma.", "q48183.0 ez7yiu.0 8ns31v.2 z0emj2.1 zyjyg.0 16aja57.2 1rwojtt.0 1f2pdq1.0 3lgfju.0 1uq2w9o.0 1d1xlvj.1 1j34l02.0 n7rylf.0 4iz4zl.6 17zy3j0.0 1q4zae9.0 1mukdtk.0 12t1501.0 4povup.0 zgks5b.0 1kr3l5h.1 1z1t10.0 15ygehc.2 16nldsy.0 p3r8ar.0 1k7ofch.0 2zgizt.3 6wwpqv.0 1am50xv.0 1yj90l0.6 7tqd56.0 e9orru.0 1ld7e4s.0 1jn5l1l.4 1nm54zx.1 wmm4nv.0 15a8ehd.0 1yipqug.0 1gqwxfg.0 xethcb.6 xrsgtr.2 jlbmxi.3 g4mv55.0 1qo1061.0 tphqqp.0 fk0ac5.1 5zykv7.0 12g5wzd.1 15x0qq4.0 5dhh5o.0 1odlu94.0 1hu0go2.6 1b4zjl3.1 1dwypg0.2 65y3gn.0 1ji82kz.0 ueggtd.2 gn6vja.5 1gxjsmt.1 3bqst8.0 7d3rdw.0 15y5si2.0 1ctyfwy.0 1bpl9yt.0 13jdobv.3 1vfa56u.2 5dd08r.2 187ru9n.0 1d2c6km.3 1fxk897.2 1ia1nef.1 mjndti.0 gim9ca.1 8bdo5.0 15blud4.0 1w9wsvx.0 6uibz3.4 1ca756w.5 1j06jru.0 1nhakqo.1 dmdeuf.0 1ulkved.1 60zk5d.0 1oh44a1.0 lqitar.0 epg4bx.0 1dy263f.0 buoilh.0 53h0xk.5 10qa0r1.2 1runoi.3 1iq02oc.0 1adnenz.1 1raittv.2 1rsxn14.0 9vbe24.0 zh7uwu.1 9uuqvv.0 ls6rcv.0 233sux.1 1lw9prl.2 1wp4wkb.0 un3dqs.0 ysaq19.1"],
+    ["Gambito da Dama", "Oferece o peão de c para tirar o peão preto do centro.", "l63ry4.8"],
+    ["Defesa Chigorin", "O cavalo em c6 pressiona d4 e busca jogo ativo das peças.", "q0q2yp.3 1lb1fw4.2 4zrnpe.1 1glhgft.2 1j71zq2.0 1tg3irx.1 q10r85.0 wxffa7.1 9ciybj.0 19pj2gl.1 ndc6m8.0 f7dj9a.0 pbvaex.0"],
+    ["Contragambito Albin", "As pretas dão um peão para plantar outro em d4.", "mfk927.3 evlizo.0 dj2bww.0 1wsbbcy.0 7k7mzz.0 1wpe74n.2 wch5sp.3 pm8ijt.0 19gt9xw.0 1qsnqrr.2 n6htc8.0 1dg1b60.0 15tfw46.0"],
+    ["Defesa Eslava", "Protege d5 com o peão de c e mantém o bispo de c8 livre.", "12z77d1.6 31nhrc.5 zd9h2u.1 mfd1oi.0 1c5gkj.0 h7jyj3.1 19xmzwq.0 1eome70.0 13hkkim.0 n4z5t2.6 455wyq.0 1s9yeiq.0 l0gthg.1 10slsaw.3 h13hzn.0 juec8b.0 bc0ixe.0 cf0m2d.2 1xvoder.0 a92ih7.0 3a14n7.1 1qeolq7.0 8cb48i.0 10kq0t3.1 ap46fl.0 15iblyl.0 ofimf7.0 1it3g0e.5 t51vfg.4 1a9glz1.4 bwuafc.0 rw96la.0 n9jrw4.0 8gci0k.3 1rof1zf.0 ksu7zh.1 v1yp87.0 up6249.2 1kyz9bj.0 1xtzxpq.1 19i6vhb.0 1d94sw1.2 afqfas.0 jeasu1.1 1hy326s.1 n73nep.0"],
+    ["Eslava, variante das Trocas", "Posição simétrica e segura.", "1bomqdh.1 u4d3u4.0 1x28xfv.1 1lgq7cu.1 1x3hqm3.1 4075wv.0"],
+    ["Gambito da Dama Aceito", "As pretas capturam em c4 e devolvem o peão para se desenvolver rápido.", "85l50u.5 1bt8aoj.0 15g7hme.0 xjckem.0 uzy6k.1 r9os.0 1d9pj1c.0 ytzvfk.1 1libgtq.0 lepysy.0 gwi955.2 h2wv9l.0 8pdynh.0 1y15lzp.0 1x8q6f3.0 q3mk65.3 54caa6.0 fs0u6j.0 lzjzla.0 1kbd4ao.0 m3e9cd.5 42nwow.1 1cnp212.0 1eulqka.2 15ohjge.0 1rn8asq.0 jg3ify.5 yx5ya3.1 15zf0b0.1 1pzrsu2.0 suwriz.0 1iwxy01.1 10k0pr9.0 1j6az0g.0 znp8a5.1 1hkoqgu.0 1pqjxsr.4 mrlig.0 r20jy6.0 1r7jdxf.4 tytr6.3 calln3.0 jfr2e8.0 1fx0nri.0 1p74ul9.1 qh7raa.1 12gz4ba.4 zoz8z1.0 wgslmg.1 1tvff03.1 126xbvr.3 1vo19la.0 1c51jch.0 vwcv7g.0 f951i6.0 qhcvkm.0 mvrg37.0 1d0lgzy.2 bvkv9.2 1wov0o5.0 dd6b2z.1 1lz2i06.0 nffqs9.0"],
+    ["Defesa Semieslava", "Reforça d5 com c6 e e6. Muito sólida e com contra-ataque.", "766jds.2 x10d97.1 1nkoj7x.4 1binppx.1 1plikda.0 d8qk3v.0 5w7nnw.2 1rake3s.0 lcrpeo.1 1pvgr86.0 ot0cm.3 xtsd7e.0 mvtm49.0 5ag1n7.1 1a79wwa.0 85xkit.4 1rbqf3k.0 b234ec.0 1j6s1t.1 10y9xhu.2 1pwrqlh.2 9fuazy.2 9q2toj.0 1mgqm9z.0 hqo33c.0 1ck7f1m.0 1x9z8df.2 108tpby.5 sitx8x.5 1smofl9.1 3a7pvc.0 13myp2u.0 1nlucq6.3 163zs0m.2 i1tkvx.1 y0jfz0.2 1e2u22u.1 wmllmk.1 1wnsfeb.0 pdk4am.0 1jkyjpp.0 so5coz.0 5af4al.1 1y1kd44.0 13923io.0 1p8tpvs.1 wjsd10.0 zhmzq2.0 j85r6p.0 18jggol.0 z7e97q.4 ingt71.0 1r5wd4j.0 1oksxlu.4"],
+    ["Defesa Tarrasch", "Aceita um peão isolado em troca de peças ativas.", "1i3l8sn.4 1vpho8w.0 mpj754.0 1fue0rd.1 66k1d7.2 1tmwcoz.0 1tsqn60.0 12mvoz4.4 up6s3g.0 167a845.0 jz68rp.3 1awu7f4.4 1e6x6h.1 dihri2.0 m0mvnv.0 1egp95m.3 1o8lbv8.0 pko1m.0 12pkm8d.3 g84l3q.0 n3vl1b.0 1jlkq6c.1 agj42y.1 15k6eoc.0 18r2r2p.0 1j0dfw8.0 6qyoy3.3"],
+    ["Gambito da Dama, variante das Trocas", "Define o centro e prepara o avanço dos peões na ala da dama.", "96z1uv.3 1luglyv.0 dd5x7t.0 1rpgw96.0 10t5jsf.0 1kmma3l.0 1lpa6ri.3 n0qj9r.3 ri2n9x.2 ssq1t1.2 1nmv728.0 1lbrvr4.2 1hr099g.0 z4lzou.1 1ulougu.0 g5afhy.0 1aciz1i.0 11s0wf0.0 1285ptv.1 1twslwi.0 14uy3kz.0"],
+    ["Gambito da Dama, defesa Ragozin", "O bispo em b4 crava o cavalo e pressiona o centro.", "pirjp3.2 dltcn6.0 1hunb60.0"],
+    ["Defesa Semi-Tarrasch", "Ataca o centro com c5 sem aceitar o peão isolado.", "r5p6jt.4 dhafdb.0 15l6j9j.0 1po8jma.1 16eth06.1 1fewih4.1 18k9gyl.0 128l6l1.3 muls1a.1 1w1zhae.0 1q57nh1.0 qolgy0.1 xgbilk.1 evig3e.0 ysi0oo.1 lxpdjl.0 dqeay6.0 e2w89q.0"],
+    ["Semieslava, variante Merano", "As pretas capturam em c4 e ganham espaço com b5.", "1at59s3.4 186qd7b.0 afdbxt.1 1oq39f0.0 1d86cph.1 onyprd.3 afw5rt.3 11mhpoi.1 k0e19n.0 1cq8uqq.0 5dwv82.2 n93qs3.0 xgxfy8.0 1iray1y.2 1d4vyyp.0 rya8yt.0 jo3pb8.2 euufkd.1 28ofsv.0"],
+    ["Gambito da Dama, defesa Ortodoxa", "Desenvolvimento sólido, com o bispo em e7 e roque.", "633qzf.5 1o1ycmm.1 1a1w73r.0 15v7hsy.0 1rg064k.2 1v0x2mp.1 la6kn9.1 1cvn4uq.0 16hkx1f.0 1c92iqc.0 nd8xk9.0 bmafon.0 1vikgaq.2 1iqzv23.1 mzntv2.1 mjezex.0 rc3s4v.4 l6sobs.4 15wpejk.0 1aevx6l.0 qq4h2i.0 o8otih.0 ogia0v.2 1ktkhic.1 1rdnfhm.0 15gkxhu.1 1fk3zg7.0 1n7qfu3.3 1oj264t.0 1u94u6u.0 1jjmxf3.0 1usc6ni.2 fvit4i.3 1cspao7.0 178ztyb.2 1u0qilo.2 h7kwpb.0 11hmrl3.0 sanpku.0"],
+    ["Defesa Neo-Grünfeld", "Ideia da Grünfeld contra o bispo branco em g2.", "1ri2ms7.0 199lqhb.0 e8tbh5.3 4fpb35.1 veak84.0 xvdcoo.0 rhldei.2 1sxrqit.1 2p2d5h.0 1qt4584.0 16rhlwa.0 u65gt7.3 u9c60f.0 1xz1fly.0 1gtj7ri.3 18hpv2i.3 1cxbau2.1 1jk757d.0 1fhozma.0 qthfo9.0 jdd9qw.1 nvgf03.0 1v8voh0.1 1j712kf.0 gxhl78.0"],
+    ["Defesa Grünfeld", "Deixa as brancas formarem um centro grande para atacá-lo com as peças.", "2tv2q1.5 q29so.0 1ssysof.0 vjrsww.1 1iimj1k.0 63fbkg.1 1n0ibka.0 g5tpmk.0 1qyt34e.2 1j7ln67.2 597j1v.0 19idvg3.1 1wh0sw7.0 1msx5jr.0 18kbfbg.0 2awyy8.4 yaveg7.4 gneld8.0 6k8eca.1 1lx8rue.0 1iaek7k.0 1pvvb4w.0 obpwd8.0 ojiug6.0 1cffdw4.2 a0o61w.0 199i4uj.0 2tnrjy.0 1gep54e.1 16k3isi.3 lhktym.3 xoai8p.0 z7gob3.0 cbgvgd.0 yrgsuf.0 ah405t.0 4dzoxf.0 1yiywrj.2 cyzb3s.1 15bogx5.0 1qphnto.0 g4gzav.3"],
+    ["Grünfeld, variante das Trocas", "Centro forte das brancas contra a pressão do bispo em g7.", "1y6wqxr.3 6nkvya.2 lk9kij.2 urqxtt.1 1wox85a.0 utzlnx.0 3qencs.0 9p41u4.3 8tu5dp.1 bc77ka.0 1t0p1n.0 z3k7dl.0 1nz7amg.0 tmrs3z.1 ezkr7j.0 105pe1v.0 1ntzt08.1"],
+    ["Abertura Húngara", "O peão em g3 prepara o bispo na grande diagonal.", "1aqgh5c.4 5exevm.0 93uktu.0 1ariips.0 msr6y7.0 dvdtez.1 vayx0f.0 1ilg9hh.0 efywik.0 1rpmmyx.1 q035z6.1 1d9o04q.0 144bgfp.0 1h5xs7q.0 1nnndw5.0 1czeir.0 44cldt.0 ic8xe3.0 1yl1k91.0 10vu4xt.0"],
+    ["Abertura Polonesa", "Ganha espaço na ala da dama e prepara o bispo em b2.", "z39fxu.4 11pd2a5.2 1k8grpa.0 1bue2gr.0 1vm826v.0 15r17ts.0 12bjyu0.0 1kqrhbx.0 1fbn085.0 140o6rh.0 1qe8vjn.0 1aioarv.0 lh15ud.1 p3ebmy.0 1h7ajuk.0 w0mokc.0 1i2jlhf.1 1bftds0.1 14qddvz.0 129fmd5.1 1nke9mq.0 gre3o4.0 1uqoxal.0 bgfez9.0 czcgee.0 1jf3un.0 fgvh00.0"],
+    ["Ataque Nimzo-Larsen", "O bispo em b2 pressiona a casa e5 desde o começo.", "342l9i.3 1tp16ah.1 um9r75.1 1s5x5bn.0 1dkfomy.0 lyuimd.1 o958aj.2 esw1nb.2 giu9ac.0 1ii2sxl.0 1dl7x2e.0 hxie1t.0 16fkghe.0 hhfm0u.0 uxpq25.0 1xv749o.2 suem5g.0 1jeqshs.0"],
+    ["Sistema Colle", "Peões em d4, e3 e c3 para preparar o avanço e4.", "zg63fg.0 atuo9.0 16ld8st.0"],
+    ["Abertura Réti (Zukertort)", "O cavalo em f3 controla e5 e d4 sem definir os peões.", "1ema4kq.6 1mxxd35.1 m1dumz.0 qwvber.0 yko3hn.0 jdl3m5.0 2sycit.1 rcgz6n.0 1h5ozqj.1 18y9aru.0 sejkyo.0 12ts7m1.1 f23oyd.0 13417oj.1 z121ch.0 ex837b.1 1kzxu8f.0 11hpbqn.2 j7ssaj.0 1ulu5pn.0 14d874j.0 n7mmmc.0 1i1vae5.0 139joxp.0 191frfd.0 75rgx5.4 1yg2e1z.0 1lghd87.0 1ao8kvi.0 e9j7v8.0 zn2l8o.0 1kibqiw.0 idcrgt.5 13svig5.0 1w835is.0 phz0ev.0 1re294j.0 zd0f6c.0 6h97pk.0 gai7nm.1 q90ur4.0 3jsrmo.0 t59r8e.2 1ihx3d5.1 folkfw.0 jnf1r8.0 unrfso.0"],
+    ["Ataque Índio do Rei", "Cavalo em f3, bispo em g2, roque e depois o avanço e4.", "1jkomv.3 1wivqfa.0 q2lckf.0 epiyx9.2 hmrpke.0 139v4bs.4 1aztbr.2 1dd2det.1 2hei1c.0 1b9rwqk.0 k58lti.0 58eeoz.2 kr8i0v.2 1wtp1p1.1 r7v8oj.1 nk827.0 v2bnc3.1 s4ic3j.0 xkjtzr.0 1j1279p.0 jcec6b.3 vib7db.1 5yu2pq.0 8zpfp9.2 mo8w13.0 emv7u.2 1o33aa6.0"],
+    ["Abertura Réti", "Pressiona d5 pelo flanco em vez de ocupar o centro.", "yfknsq.3 1sduv99.2 i4ajn1.0 15r0k8h.0 e7m3x1.0 1o2gs5i.0 ust5m4.1 1urg3ta.0 1rv02g1.0 1ib5dkc.2 1f0pqz2.0 1g0k40a.0 8ax5zj.0 1qrndy3.1 8waj61.0 3q18z6.2 xkoavo.0 1ddxda7.1 uw653k.0 1eppcc3.0 1awku16.3 18tqfc3.0 tfwmvu.2 1ecwwkn.0 iso4o3.1 17dtupy.0 1002u2l.1 cvpmfg.0 euc3u2.0 16wjbav.2 mgs7ym.1 n1llqq.0 11n3u68.0 ph47hd.1 1wz5vj4.0 1ituqi6.0 iezkkz.2 1xk281m.1 b8o2g6.0 lnyuto.0 7wtew0.0 7r8dug.0 17p6t3h.0"],
+    ["Abertura Inglesa", "Controla d5 pelo flanco e deixa a definição do centro para depois.", "1fz3xbg.7 z0czgk.0 3070br.0 y43i4f.2 nsv240.0 1n1el72.0 cwtvks.1 1ewtwmt.0 18hno4n.2 v5t7h4.0 6mjrw7.0 3mdn5a.0 1ytr54l.1 1bhej5b.0 3o5jah.1 1usx8dz.0 i9tkex.0 h88hnc.0 c5ryqb.0 1y4biit.3 1490bl9.5 1enwv0s.4 1o51sx3.4 93srfj.1 153qsqg.1 110rja7.0 xps01k.0 3lly3f.0 1fw7htc.0 1vis7wt.1 1vw9431.0 ax99ub.0 1hvl3o2.0 g3dd3r.3 b7agon.3 1qpgn3x.0 1kknjdj.0 xvoypy.3 1o61x1v.2 tgxiqs.2 s2u6yb.1 1q6h3mw.0 1ftgzna.0 1mimseu.1 136sgh9.0 15kh83b.0 1h1ym3z.2 1qfv78v.0 1n3wi0m.2 1vvzdv7.0 84jbvw.0 mbw4uh.1 f1t5fn.0 gl4jde.3 10f2pbt.0 w3qfbu.0 rcd4rc.0 1poo5gb.0 t3zi9i.0 d3dt41.0 i8lqoe.0 3qjxy.1"],
+    ["Inglesa, Siciliana Invertida", "As pretas ocupam e5 e as brancas jogam a Siciliana com um lance a mais.", "18zei1o.0 1tyqr1d.5 zmb4zn.0 10yz1bk.1 1ubqmg1.0 4syb3e.1 oqljnd.0 p3tzzl.0 1134wey.5 rf5opv.0 1s3ie4x.0 1fzgyl3.0 1e158b3.0 a1jag1.5 11x74pd.0 1hwbs9f.1 1n8ckb1.0 1gnjzqb.0 1m4sh9p.0 1wlp1c7.0 1r43ele.1 1ye8lb3.0 s7jvoz.3 3qedk2.0 1nda20i.1 jn8xrj.0 abhucy.0 16it7h.2 9983ei.0 kcwaad.1 1r9v124.0 1rwpost.4 1excne5.0 1emsnbl.0 1xcwf10.0 1ljv86o.0 1vphl0a.1 14ci094.0 1upti5a.0 1aula2w.3 1v4bhin.1 1ged1ii.0 1chf1dv.1 18opk2a.1 1b7z2ka.0 dcyfcg.0 9jh45o.2 i8ow2r.0 1gr8r59.0 9jspvh.0 1beyznn.0 4v5qlt.0 bb5545.0"],
+    ["Inglesa, defesa Anglo-Índia", "O cavalo em f6 mantém os planos em aberto.", "7owg77.5 29e4ne.0 19won1t.0 jm0db.2 18tzdxr.0 j1taw6.4 5wuoal.0 1nmmw0l.0 1t5abjz.0 wupw1l.1 6vdp45.1 15arg0l.0 152l4r3.0 1dxj9zc.2 18iy59p.1 14uynpd.0 19qetx8.0 1lowbg0.3 1o5tl5b.0 17odhfh.3 5uu1ct.1 1muordt.1 1p6sfj4.0 9fitzi.0 t03znd.0"],
+    ["Inglesa, variante Simétrica", "As pretas copiam com c5 e disputam d4.", "1r0qc1l.4 lqngfs.3 1mvbii3.1 ekpy32.0 jtc7vm.1 gi0fhn.0 1io2g97.0 11mzey1.0 wbgy3j.0 jgpc4g.0 11gg0bu.1 1ys3j7m.3 jwkpr9.0 hxy63t.0 15csut6.3 17vix7v.0 8l2q11.2 1knv0st.0 ff19gr.3 18bznm6.0 1haquif.0 1q4lrtk.3 urfk5.3 hmkaz5.2 1njtu29.0 1o3gtlf.2 1wlbclo.0 lv2hpq.1 15dqw4l.0 1n1be70.3 f3e2pe.0 723rf8.0 io0zhr.0 i8fh0t.0 u8uj83.1 2otpfn.0"],
+    ["Defesa Benoni", "Ataca o centro com c5 e abre a diagonal do bispo de g7.", "1l4ptdv.0 y83emt.1 6pvi5a.0 lbhzwl.1 18tzxds.1 1r6tqji.0 z1fmsa.0 4i9pte.0 16n76ot.0 61d8mn.4 s7sdqy.3 1s6e9ex.1 56d2av.1 1ou4zej.0 17o4qld.0 1h80obx.0 1d40yga.0 y66759.1 l71qw8.0 6vgx55.1 1xdqus7.0 8wuen5.5 kdam37.1 1j2veyx.0 15ob76f.0 tk5nvi.0 wg1r65.3 5y6b00.0 16iiqqk.0 11fp7n8.0 1v2pvq9.1 18oaai2.0 1h0jy9i.0 1eh2fk2.4 28oe1r.2 2h0hhm.0 1nxxi7g.0 17x1rey.2 15ft5g8.0 r4i73u.0 yagk9k.0 nqp5as.0 1likyg4.0 1dvwxfi.3 1qeo47m.0 afuvjv.2 100fy72.2 3eg1o5.0 wj80f2.1 lwneft.0 vk4uny.0 13mp5oc.3 1idhw4q.0 ahkdti.3 jr7jgc.0 1ic4fmh.3 6fmj8f.3 14fwe7b.1 bipivy.0 277yte.2 1mq6usn.2 38pgry.0 14sb6uo.1 5xuks1.0"],
+    ["Defesa Inglesa", "O bispo em b7 ataca o centro branco de longe.", "1i97rjd.1 1fgw30l.2 xw625d.0 14qibq6.0 hb2rmu.0 13q4jl5.0 1jw37ao.0"],
+    ["Gambito Englund", "Oferece o peão de e5 no primeiro lance. Cheio de armadilhas.", "1tmfubb.4 1n13tj0.0 1sq7y6i.0 1jac71k.1 b3d3p2.0 1fjfwli.0 2ftlaa.0 hbem7j.0 1lwt3mi.0"],
+    ["Defesa Polonesa", "Ganha espaço na ala da dama com b5.", "1182oh9.1 u5wc9t.0"],
+    ["Defesa Índia Antiga", "Prepara e5 com o peão em d6. Sólida e um pouco passiva.", "a7ldps.2 1n471gn.3 1vtypky.0 1thbjyn.0 1dmsg65.0 125noc1.2 1mytf4g.0 ahz5rk.0 12tx0ko.0 5dhnrm.0 9eahit.0 lncol8.0 5qtmet.1 5vn5dm.1"],
+    ["Defesa Índia", "O cavalo em f6 impede e4 e mantém os planos em aberto.", "10oawxr.0 1k9ybup.9 1a2fe70.0 p4thji.0 1xltzum.2 zmqv30.1 cj0flv.0 7x00vb.0 99g3jb.0 15xshy7.0 13545q7.0 1mp7av4.1 1szejdb.0 jlmr80.0 aqqy3s.0 1ym2cfr.0 1c2rz6y.0 frj1g3.1 srth1o.5 3elr95.0 i50oh7.0 tazf0t.1 hthwuz.0 1w0160z.0 1tr8ak9.0 1tn5dta.2 xi787l.0 28qsy8.9 1ss35pz.0 1aebja0.0 7vpsgc.0 1gsj0ik.0 ejcgda.7 1nwgn7r.0 jmrs51.0 6jwegd.0 1nxucus.1 1jitfia.2 1wi37lp.0 ibzrey.0 j259gp.7"],
+    ["Ataque Trompowsky", "O bispo ataca o cavalo de f6 e foge da teoria principal.", "vnd37c.3 1gyxkij.0 i1jt9h.1 5sm6qo.0 w2y1u6.1 18jp69m.0 10rbgdo.0 vhwg2i.0 d1euzu.1 ti2b0p.0"],
+    ["Ataque Torre", "Bispo em g5 com estrutura sólida de peões.", "mqh4c.2 1hfcpez.0 1j7685c.0 1t213ro.0 ohdwhc.1 1tzq4el.0"],
+    ["Gambito Budapeste", "As pretas dão um peão para ativar as peças rápido.", "1f314hl.3 7a7lc1.3 14sui8.1 17h1sax.0 k1ym3x.0 1kvqreo.2 1vexwcb.0 12faco7.1 jff27x.0 1hoyxzi.0 35svyh.0"],
+    ["Gambito Benko (Volga)", "As pretas dão um peão para abrir as colunas a e b.", "1lasukn.4 la4934.4 1sn0m9j.0 ij3vrf.0 1w8vef1.0 174tmzm.0 adluuw.0 zgsxsd.1 ucjz7i.1 q89u55.0 kdv95t.0 iybnf0.3 tk09p.0 1556g5t.0 vmn5eh.0 1htdlmm.0 1c9zctj.0 r4hv2n.0"],
+    ["Gambito Benko Recusado", "As brancas recusam o peão e mantêm a estrutura.", "7v69xc.0 1eye4su.0 fwbszw.0 1337ess.0 1mw8yuq.0 14e1ick.0"],
+    ["Benoni Moderna", "Maioria de peões na ala da dama e bispo forte em g7.", "1cep7ij.4 pdvcfl.0"],
+    ["Defesa Holandesa", "Controla e4 com o peão de f e prepara ataque na ala do rei.", "b75hx9.6 14ut3d8.2 20w01i.0 ohev2t.0 wj3sbg.0 68ihqw.0 lbtieu.0 1h0oolw.1 1jjp12i.1 1tza1kx.0 sctp4i.0 1q6cbx2.0 gr2hfw.0 15gwdfs.0 zqg8lf.0 ia0aj6.2 2yv0h4.0 11j20ke.0 3nec6q.0 lffg2u.2 wwf835.0 sgyhs9.1 1jakkgt.0 anvif0.3 1d9x4ta.3 1nem1el.0 1kova8x.0 12z7wwz.2 19smof.0 1u17cjg.0 iix8ql.0 1ya1hos.0 1dtmnqs.5 1qo5mz6.0 12jl6vb.0 m0dd6d.2 1ub73p9.0 1af7t5z.4 g792yg.0 10oe4gu.1 17o22fa.4 1mp77f9.0 xpyzgq.4 1yks6xc.0 1cezrvv.1 mr8yxv.0 y20s7r.4 1wvrbe.0 153wcow.0 ctyg89.3 5dujde.2 1wmnqy8.0 g6ed8y.0 1r8kyou.2 1ea0fxb.0 yyx2gt.0 125spe5.0"],
+    ["Holandesa, variante Leningrado", "Combina o peão em f5 com o bispo em g7.", "1vsqjd8.0 p83bdz.1 1v56mcy.0 1dcbbv8.0 ezsh0o.0"],
+    ["Holandesa, variante Stonewall", "Muro de peões em f5, e6 e d5 que controla e4.", "1kdge2x.0 flgf3.1 1ade3dw.2 ovcfxf.1 w18guv.0 1cxlpyk.1 518qs3.0"],
+    ["Defesa Francesa", "Estrutura sólida. As pretas aceitam menos espaço e atacam o centro com c5.", "ags86t.7 1i2lcnd.7 3tjt1i.0 194g121.0 1j9fzrg.1 jvab0v.0 nnge4u.0 1cqyz13.0 kdb6lc.0 16bnh72.1 179krmo.0 1jld5vp.1 192mkx.0 10kgzuf.1 cg0ubi.0 ircibc.1 6tk572.0 1hvkjse.2 1s06z31.0 1w33o7o.2 1qfc8ij.0 659cla.1 cahvbw.0 5rmpfh.0 kq3z38.0 ogbpqq.7 7vq8ns.0 1olujck.0 1utokha.1 85rwi6.1 d2ll44.0 5k0fum.0 1fyqeno.0 1ahevrd.2 11m6skj.1 3vtsm3.0 yqh0b2.1 dqzbz5.0 ni620y.1 9k19pw.0 1k174bm.0 146ecuw.0 2i5w6j.0 gvc3kv.0 15fd2zk.6 1n0w1bk.0 183w7m9.2 1p8u4ua.0 110lzty.0 1doraq0.1 1rvyavo.1 ujokeu.0 vmpne8.0 1a35y1x.0 xjctjs.0 frsroi.5 vj6x7p.3 jnqng.3 c3pfhe.0 jrksmh.0 1kz40ft.1 1lcncm4.0 xsfes0.0 htgdd9.1 10g2623.0 g64ixm.0 1eeufwa.1 83odkv.0 2zfz5z.0 xcawkc.2 r7egde.0 mq2xwj.0 os2h9t.0 1pqo7d7.0 eudohp.0 sk1fzm.0"],
+    ["Francesa, variante das Trocas", "Abre a coluna e e deixa o jogo simétrico.", "1ffdst9.2 g2s2fe.0 1ueiw4s.1 xek6yr.0 uyn9jq.0 tboqhi.1"],
+    ["Francesa, variante do Avanço", "O peão em e5 ganha espaço. As pretas atacam a base em d4.", "qahp8c.4 1offp4n.4 rpueeq.3 1333147.3 16y3dnv.0 hdgcwp.0 s88qay.0 10u20jm.0 18tmj4p.0 1ef6g4g.1 telksg.2 38rw9h.1 1w2539b.0 4aqy3i.1 v874nt.0 urcf02.1 1vlyfo9.0 swhvbc.1 19lczt8.3 eeaw1j.0 1rd6t3n.0 1h1045j.0"],
+    ["Francesa, variante Tarrasch", "O cavalo em d2 protege e4 e evita a cravada em b4.", "p0qqhc.4 dhgxa7.1 tcsl7v.0 i21sg7.0 15v0ntz.0 14e9tjx.0 em1slh.0 1hgddzh.0 12v0rvz.2 19iluop.1 x3s760.0 ttihbw.1 ze0by9.0 17vhr3.1 1vh9365.0 blsn06.0 178x7ub.3 czwdl2.0 nvt5nq.0 harn34.0 xed0vh.2 ta3ih1.0 1g00fnl.1 1afsnhg.0"],
+    ["Francesa, variante Rubinstein", "Troca em e4 para soltar a posição.", "s30lta.2 12wv8n9.1 iq1w5g.0 1f8pexj.0 l9ygzh.0 3lqm0e.0 13c6433.0"],
+    ["Francesa, variante Clássica", "O cavalo em f6 ataca e4 e convida o avanço.", "1ejnu3f.5 18x3htb.1 jfs2fi.0 1srrg7y.3 k62les.0 1qix3jl.1 pxf0cm.2 1evpcgp.0 4ub74r.0 13l9n8t.0 1lllmwb.4 9by1rt.1 s4vkw8.0 acu4nz.0 12jldk3.1 lycf5o.0 hjg4ib.2 69eibc.0 18pn7du.0 y57xqw.0 1v4y4u4.0 9ckwd4.1 130d84.0"],
+    ["Francesa, variante Winawer", "O bispo crava o cavalo de c3 e pressiona e4.", "pxroyb.5 1hwl5z5.1 1c4ji17.0 lohipw.0 784noc.2 1io1viv.1 onrfm6.0 zvgfwa.2 1fg4bgb.0 1vzgbi1.0 15nzo26.0 1l35eg2.0 kgprnl.0 qemm8w.5 1kj6xef.0 18k7py7.5 wn0gqs.5 1stlanj.0 1tyjmvu.0 p1fdsu.1 1reh7mg.0 d74dky.1 cnd6f.1 1d323mq.0 1s5m4pa.4 1m3eaoj.4 ov73uy.1 1caj2qf.0 tz3hfe.1 1a0a87b.0 1u6wqbn.0 1jda6ll.0 7o7e6f.2 1t8zt8q.1 18aa783.0 1uozasu.0 1wfwdaa.0 lnn84y.0 1c6kkah.0 2jburd.0 1g0n60w.3 qw8jvh.0 119s3k6.2 1ob8qqy.1 9s1knb.0 brhouk.1 1x1c37l.0 cxcb4p.0 12quufc.1 bt41zd.0 1c7716t.1 sxa68w.0 4er3lm.0 1s72t77.0"],
+    ["Abertura do Centro", "Abre o centro com d4 logo no segundo lance.", "44c8gm.4 r2k5au.3 702eph.1 kotbsj.0 1oxfpwr.2 1d9tto6.1 17sv1qp.0 1cjaeld.1 12z1h9a.0 9v48i1.0 1fc4ol.0 1t3tmgv.1 yn4t9n.0 17tm9em.0 870yxr.0 gfro0v.2 6mpqjq.2 kksw2j.0"],
+    ["Jogo Aberto", "As pretas ocupam e5 e disputam o centro de igual para igual.", "pa2rex.a"],
+    ["Ataque da Dama Precoce", "A dama sai cedo e mira f7 e e5. Simples de defender para quem conhece.", "1ie1jwm.1 2d8y5x.0 1ffho7.0"],
+    ["Gambito Dinamarquês", "As brancas dão peões para ativar os dois bispos.", "f9f7xf.3 nh04dj.2 1fn8qjh.0 1qtf1b3.0 73gi5p.0 fnfsyb.0 7pij90.0"],
+    ["Abertura do Bispo", "O bispo mira f7 antes de o cavalo sair.", "6kmzwa.5 avrzce.0 9cqfhz.4 2hwg7j.1 161gsy6.0 u40f10.0 okby0f.0 1ik9l93.1 7isfvu.1 eqoxpz.0 1pjsvd8.0 omkoye.0 1s2j18m.0 3jx1e.1 17l2mds.0 14n213y.2 z2l74x.0 1gj6bj7.1 vc542r.1 16l3voc.2 1dmmjmk.0 1g73bro.0 1t9mwoc.0 zqf9bd.0 1m2b1op.3 1jtu6ai.0 llv7lv.0 12wv9d8.0 18x6sl.0 1yiip13.0 1w58bri.2 1n1a3oz.0 b1ooyg.1 1acidtf.0 1nu43np.0 c3dgxg.0 dn24e9.1 10hus80.0 1hjlw6y.0 5csgmr.1 x8dn8h.0"],
+    ["Abertura Vienense", "O cavalo em c3 protege e4 e prepara o avanço f4.", "tlrqv6.5 qsjxtb.1 s2izoq.1 1y5i7da.0 13g0q6k.0 66w039.1 191uepx.0 19vk1dn.4 1n3fbgk.0 8jydi0.1 11jwftx.1 1o504uh.0 1lct39x.0 1na2wgs.0 w0ye04.0 3yu6dv.0 992dqh.4 1ixo848.0 1gb8r2i.1 bnt2ny.0 11spk85.0 2e6xn2.3 mkgb3l.0 1ly74cn.0 1dsbi4t.0 wq4xs.2 5t2g4o.0 1v69es0.0 1q3v1be.1 1lncnrr.0 1txrxct.2 10h8ep2.0"],
+    ["Vienense, gambito Vienense", "O avanço f4 abre a coluna f para o ataque.", "118e8gs.3 kvp2p5.1 lbf1xt.0 2tkgjc.0 951c17.3 127n226.1 3w8dhe.1 195aub4.0 1sfd5ay.0"],
+    ["Gambito do Rei", "Oferece o peão de f para abrir a coluna e atacar o rei.", "9d36be.7"],
+    ["Gambito do Rei Recusado", "As pretas não aceitam o peão e cuidam do centro.", "1p8qgjb.3 17b4ff8.2 q3kb8m.0 fc1aju.0 145f3gz.1 k7j73k.0 1w6r4ib.0 1fkbwtb.0 11wkog5.0 sozkro.0 1fh97hq.0 1mp81dr.0 1k9p4tl.1 b2husk.1 15dmiov.0 h3d793.0 osayz3.1 110mc3x.0 vhektz.0 63vdb.2 1j30lwu.0 1bm3p53.0 1gzzu4g.0 y62ck7.0 1b1ufla.0 1igl2rd.0 pzq8ln.2 1kkh2qt.0 1xein8.0 1odoa37.0 1uw6luh.1"],
+    ["Gambito do Rei, contragambito Falkbeer", "As pretas contra-atacam o centro com d5.", "1pinj3j.4 1t7djmz.4 1uev18x.0 1jur11g.0 1576nnn.3 fohgkm.0 yr2k9u.0 1956vw.0 18jslpy.1 5kel.0 3rz9h6.1 1bheps1.0 pkrysh.0 bunokm.3 8a2q26.0 jobqt1.1 4do6es.2 17ubgw3.0 1qemany.1 svw4p7.0 8jdxgw.0 aj80n8.0"],
+    ["Gambito do Rei Aceito", "As brancas dão o peão de f para dominar o centro e abrir a coluna f.", "1g58de4.7 1r9kuw9.0 2001sr.4 ljxv9y.0 16muv9b.0 1y9n6ur.0 1owghng.2 18cmjcc.0 qnmsre.0 1t5v6nd.1 bqvk2t.0 pag6sq.0 1v9kx7c.0 hmrn6a.1 1prtm5x.0 1pvgpqg.2 ny3qqe.0 9wvyfi.0 vvc59s.0 1u7rsnk.1 7s8bvc.0 19p9uif.0 1rlb8cs.0 cw54nu.0 gdzxpc.2 1p9iisa.0 158s5nd.0 geys5z.1 tfqprn.0 xp84lo.0 bnle9d.0 12llilv.0 1idkem9.0 1qieusb.0 cb4q5j.0 1702r7c.0 t2pwtx.0 idoqan.0 hre3pn.0 1lmldp1.0 8kutgp.0 1316gj9.1 zbtds9.0 1ugbz8d.0 mpqnp1.0 1rduvdo.1 tunj3k.0 10zm2ok.2 9xvzzj.0 1nxtc27.0 9qvjro.0 r2sfd8.1 y1x5ne.6 1mozzev.6 gwwtym.1 1yqz7b0.1 1xw26r5.0 1k02rvq.0 4f0noq.2 wyk3b.1 ygn8kx.0 kaf4f6.0 1msjcib.1 3yl8pf.0 1pdfif4.2 wu5mym.1 1lnv4ul.0 1v6uzsm.0 1y3644p.0 1a264za.0 zyyat.1 z6hpq.0 ejc9b5.0 r9q6sn.1 1ygrjxz.0 jm8yzz.5 1ieom9j.0 1r2k5vy.1 kb2lnf.1 1ntoxxf.0 1rngvx4.0 vcdaqe.0 sy2m1k.0 14wnpn6.0 1mi6dpm.0 141qspi.2 15xpcy3.3 19pgdm1.0 ewks4t.2 lw045z.0 1qj9si5.0 1qhso96.0 lgdryh.2 uvf7sw.0 o4xavk.0 qsbvxg.0 kdvc6e.1 vbqz2.0 4wpss6.0 1p7yinb.1 14fibdh.0 vss44l.0 jykohf.0 xueufp.1 1bluda9.0 eytapm.2 1n2rr7b.3 v4u34b.1 bijz1n.1 36snn9.0 1usgpmx.0 1ff2vsg.0 ihe7e4.0 om9nou.0 1lec3pj.4 10tdqg9.2 14ncvjz.0 vuut5o.3 yt0xif.0 1mly7np.0 e2o1f4.1 rbg8x0.1 ndwjlx.0 1r2i27c.2 dp6n7o.0 1dhyw16.1 1uingz2.0 timgeq.0 av9k5d.0 1vkkdr2.0 12hr9te.1 dxac1u.0 1o3w196.0 1w1pnvg.1 11hmbot.0 1xywdaj.4"],
+    ["Gambito Elefante", "Contra-ataque com d5. Arriscado.", "dg1ict.2 cwd8hg.0 zzxwz4.0 1k9j3zp.0"],
+    ["Abertura do Cavalo do Rei", "O cavalo se desenvolve atacando o peão de e5.", "19bzcgo.9 1f40zdi.0 oj2km9.9"],
+    ["Gambito Letão", "Contra-ataque com f5. Arriscado e muito tático.", "1vp6bbh.4 nnswub.0 1eb96a5.1 1gbx5jp.0 1m475re.0 eyscy4.0 1q6ls5i.0 g0anv2.0 1gu4i6s.0 162ri2m.2 86o4wf.0 1h1u2gq.0 1m2n7ar.0 18mv4ab.0 1ayjp8g.0 1r96s0c.0 1kidms3.0"],
+    ["Defesa Philidor", "Protege e5 com o peão de d. Sólida, com menos espaço.", "8vi13z.5 8po20u.5 42zrks.2 5kc2rl.1 1elpp0k.0 ri47qj.0 1jfi8qz.0 1e1p7vz.0 eh1cf8.3 1oqrj9c.2 1suiwxd.1 mt3tg5.3 w9zzc6.0 j8wi04.1 1655cnq.0 1j6fnbz.0 5q22sf.0 1y2cgs.0 hzput9.0 1qnbe5t.3 1yu3m9v.0 5wl4rr.0 1gqvr7o.0 1kgvd4t.0 1yh3ahn.0 88gpfg.0 17xdpj7.0 1eyjg6d.0 1ba1c1i.0 1jbuhgr.0 175r6w7.3 x06yoj.1 6ugz2c.0 w17olm.0 hqkwv8.0 6cthb.1 49bjo0.0 1ulgfc3.0 1yvwre7.2 1rfps34.0 1dz2sk4.0 1lzu5u0.1 15djasb.0 1f67iz0.0"],
+    ["Defesa Petrov", "Em vez de defender e5, contra-ataca o peão de e4.", "tri40n.5 f7twlt.5 83ppdk.4 18amip1.4 1qhb9mj.4 1dbg42.1 1ysb2j1.0 8wdzfb.0 tcqaji.0 za6rbn.1 dkq5jn.0 1440662.0 rho0tg.1 jad4c5.0 11k2fds.0 4nx9n8.0 rk309g.0 68y0mm.0 lgwnld.0 7zppc6.2 afratw.1 1hibt9k.0 kuwpwo.0 17b6fuy.2 1r70lo6.3 v6isx8.2 82kbnf.0 1i9euye.0 vl5psv.1 1a621oy.0 ey3o7r.1 15ul4mh.0 5rysp.0 3mfflr.0"],
+    ["Petrov, ataque Clássico", "As brancas recuperam espaço com d4.", "s03e9m.4 va2f9s.0 1g9vqpm.2 w31ue3.0 mtcaqw.0 1xryeyn.0 qydi0m.1 9wrnbs.1 zftiym.0 fi03c3.2 1x7pwva.0 mvl2z3.0 1r64c6c.0 sttju9.2 ticbhw.1 59kqee.1"],
+    ["Abertura Ponziani", "O peão em c3 prepara d4 para formar um centro forte.", "8p6f9w.4 xp8nr9.0 1rqd6rp.2 168ztue.1 1yrpmwb.1 bwzipo.0 firxdb.0 1pdnni6.0 9ld6mn.1 utmzlu.0 ijasvd.0 1wedtgf.0 1jk1b9y.1 108bp7k.0 ovsbuj.0 v20h3m.0"],
+    ["Abertura Escocesa", "Abre o centro logo no terceiro lance e ganha espaço.", "1rwnxbc.5 10snxuq.5 14r5ik8.1 7xtetb.0 aa0vrv.0 urzhot.2 1lecz9o.0 t5rm2y.1 1it4ni0.0 6i7h91.0 ogdb5g.2 1ewiwzi.1 ujzinu.1 c1tb49.0 1nbcaaf.0 hunel2.0 1c5d84j.0 t31xm2.4 vwnw22.1 de3cyg.0 1r4legi.0 biq29m.0 aiww2o.0 s4kq72.0 jz3fip.0 1s5rzp2.2 12sr9ok.0 lsy0kf.0 1f3s9d6.0 1rh5l7m.0 1mrc451.0 sxvjum.1 1npa6u6.0 1q35ui3.0 14sm3cw.1 1aj5u9h.0 2jrvzv.0 yf1y81.3 1sodjc0.1 xj1z44.0"],
+    ["Escocesa, gambito Escocês", "O bispo em c4 ganha tempo em vez de recuperar o peão.", "1tjd6dh.4 yxppv7.2 14it1dw.0 2s2lnw.4 1kzyzm0.0 8pkd2q.0 1ciypn8.1 3bwadx.1"],
+    ["Escocesa, variante Clássica", "O bispo em c5 ataca o cavalo de d4.", "1yik65n.3 otajpo.1 j5gxzg.0 6qr67h.0"],
+    ["Escocesa, variante Schmidt", "O cavalo em f6 ataca o peão de e4.", "c7iy4z.2"],
+    ["Abertura dos Três Cavalos", "Desenvolvimento natural dos cavalos, com jogo equilibrado.", "zvbw3o.5 1i6i3yp.1 1arx151.0 1p85zhx.1 8gfa65.0 1uwhj93.0"],
+    ["Abertura dos Quatro Cavalos", "Os quatro cavalos em jogo. Posição simétrica e equilibrada.", "fsh6et.5 yw19gg.1 18zw8y6.0 7kkhq0.1 44ae3q.0 jvqmqp.1 154r7qh.0 16vyelq.0 101nmga.1 1r0clwc.0 1vpt3oi.0 t6fotr.1"],
+    ["Quatro Cavalos, variante Escocesa", "Abre o centro com d4.", "1h67cva.3 1jrky6k.2 1y3zhhi.0 1sd0uil.1 jabyvh.0 smicyp.1 lkwhk4.0 j2btg1.0 c6e1aq.0"],
+    ["Quatro Cavalos, variante Espanhola", "O bispo em b5 pressiona o cavalo de c6.", "9m5w06.4 1ru8sxy.0 1vbo6xl.1 2r09hj.1 d467g1.3 1tssob0.1 8a6xir.0 1d1o1cx.0 11lf7tw.0 xcigcs.0 robaoz.0 8w08cy.0 118sdol.0 1396fc5.1 t501tm.0 fop907.3 cqg05h.3 182m476.0 1yk9buh.0 lg494y.0 tia7by.0 2fjd5e.2 1kdstx2.0 1yg9xay.1 rhw9v9.0 a658ba.0 1a6v2hm.1 19micgk.0"],
+    ["Abertura Italiana", "O bispo em c4 mira f7, o ponto mais fraco ao lado do rei.", "sow07u.7 z2upsb.0 17qxt1h.0 151zr9m.0 1v885u6.2 1quoy9j.1 16vky92.0 1qtb27f.0 w3q5l5.0 1sucaq2.0 o6be1.0 iqvwox.3 1vq87wy.1 1s5pty4.0 r8p4mn.0 dxhsd4.1 1if1tvo.1 70gus7.0 9jrpjq.0 14j6bwo.0 jdvz5a.0 6q9m1a.5 1xxcjcz.2 fz166j.2 kppxxq.0 qgw7kz.0 1hhr82a.0 1nh3sbw.0 wpn5pn.4 1ny679k.4 1vn1o82.0 1fr8si.3 zr87ob.2 10bw85z.0 1jq78fa.0 1rrlrcq.3 6qufe5.0 1rkc9db.2 qjfylf.0 mmeb62.1 q3vcmo.1 182snhf.0 1txylkg.0 j8pnrs.1 1xquoxf.0 xjvl2i.0 w42s76.0 ibsltk.0 7jtky6.0 s8booh.0 lq19j2.0 1wur490.0 1n5ebxj.0 mcbn0p.0 1yqs4nl.1 17m1crj.0 18k6eb.0 y2eob7.1 ic3twf.2 1ldfq77.2 srcyto.1 g57yur.0 dubzb8.1 1cimoyq.3 gt5cut.0 112vnqz.4 p5szk4.1 1x5obbn.0 1hc9b32.0 fu5byp.2 1v30khe.0 19g62jm.3 zw941k.1 19oou1i.0 zx63f5.1 ywgkdo.1 1peqhoe.0 slsgx3.0 1i6da8m.0 1kblenr.0"],
+    ["Italiana, Giuoco Pianissimo", "Centro firme com d3 e preparação lenta do ataque.", "m9avs0.2 fgfy2y.0 dsgjfa.1 1b6wdot.0 1gp2f36.0 4k8sip.0 b6l1ca.1 3qd6e5.1 1a064np.1"],
+    ["Italiana, Giuoco Piano", "Os bispos se enfrentam em c4 e c5. Jogo de manobra.", "uq8kh7.6 b6m2es.0 412klf.0 derv36.0 1ccij5y.3 tzm4of.0 u66ldr.0 1sjczyx.0 ge79qt.0 alx915.0"],
+    ["Italiana, gambito Evans", "Dá o peão de b para ganhar tempo e dominar o centro.", "19o79qq.5 s9ytvs.2 1occfwg.5 9owq20.1 ggciys.0 1ji92k9.0 1i19ptd.1 11xn8pd.1 w7pgwd.1 i4k2sf.0 424qsj.0 8hckvk.0 ciigz0.3 uo1r90.3 mrj5tv.2 10b6peb.0 1m2nkn0.0 1wsm8sl.0 17tau86.0 11lbvwn.1 1pbc8ls.2 a6tgfq.0 8p9p7v.0 18zhwwa.2 1eu4hec.1 vcnrsm.0 1dl40vg.0 12av18b.0 1h3u7nr.0 1s98z6k.0 1lgpz12.0 g4w2q0.0 6hon72.0 184kw8c.4 1b9cmu5.0 nz29xn.3 faiu6v.0 1ij1mvq.0 v6u41n.2 1yx8kuh.0 f9tzot.1 l0uez4.0"],
+    ["Italiana, defesa dos Dois Cavalos", "O cavalo em f6 ataca e4 e aceita jogo tático.", "1mhh46z.5 18zr1pa.1 vw8e4b.0 1fczo5s.2 1fcgct5.0 15gbadp.0 1tby8th.0 1mridxt.3 12bwz63.0 atqckt.0 acjmqo.0 ldz8ww.0 2fbtbu.3 ai5jwl.0 uq3kuk.0 1px8mgv.0 pdvtq6.1 1yzl6ag.0 19xmlie.0 3m0cuq.4 vv4ncf.4 3yia68.1 g6nv5b.0 b24rb8.0 1l7o3hz.2 1cgrc7.1 cnn3gs.0 18aiejz.1 tfy981.0 12dmv86.1 v6epyq.0 16mhxxd.2 7c1m4t.0 1g889nf.0 n97db4.0 7h4xej.0 1fi1mdg.3 c5brbl.3 1gy4kfl.2 1exf2zp.1 ebgfnz.0 at8vl1.0 efjhrg.0 1o9p3c.2 o8lkef.0"],
+    ["Italiana, ataque Fegatello", "Sacrifica o cavalo em f7 para puxar o rei para o centro.", "2dyhfr.1"],
+    ["Abertura Espanhola (Ruy López)", "O bispo pressiona o cavalo que defende o peão de e5.", "59cfim.7 s0atg3.1 121dkoj.0 hcwomr.0 1fntm9.0 1n8j3id.1 1piplbd.0 1k49rj9.0 1omdmpz.2 1pejtct.0 p1ddf.0 5he031.0 sivfz5.0 1w1owyv.0 9xw6qn.0 oz5b6b.1 cvu6l5.0 1soxpwk.0 i7tw0b.0 1beeuj3.1 hiz493.0 1otq2z0.1 vacdcd.0 f2hfck.0 2lfx0d.3 1oyoas8.2 58b7ox.0 wcg89p.0 1qxrl5j.0 6y33p.0 1xmzixo.0 1ndmdi8.1 1vd908n.0 1ak3npj.0 ofshl5.0 1yy6mkw.0 1d1qbtt.0 1a4h515.0 c30u5h.0 19famwr.0 2g8g1b.0 1r1kqr.0 4k1dli.0 1q89mla.0 1nhuoaj.0 1kv86sh.0"],
+    ["Espanhola, defesa Steinitz", "O peão em d6 segura e5. Sólida, com menos espaço.", "1vrkrf9.2 pwm9g0.2 ofhndj.0 18g6yux.0 16gvjjs.0"],
+    ["Espanhola, gambito Schliemann", "Contra-ataque agudo com f5.", "17jzxtn.3 51sp8o.0 1sn8o2y.2 1hffmor.0 1dg7txr.0 13lyzn.0 142znus.0 172fxdi.0 lh2hyb.0"],
+    ["Espanhola, defesa Berlinense", "O cavalo ataca e4. Muito sólida.", "1dmhapz.5 4zwfti.4 1g5430k.2 yps5jp.0 wgk2lg.0 1vsi9qy.0 1m2rw6q.0 e1jtbr.1 s0fx21.2 168a8u9.0 9sb3yh.0 1hdoxlw.0 uas32t.0 182hvms.0 149otnx.2 1watlj.2 lx7098.0 1r7dyvs.0 14uex9r.0 1wlmvg2.0 1u458o4.0 1iyg6ye.4 1mknxy6.3 1xaa6py.0 16hws8w.0 1nvikm0.0 hj30ls.0 8803y6.0 1723swo.2 1abfhr0.1 k8ydkh.0"],
+    ["Espanhola, variante das Trocas", "As brancas trocam no cavalo e dobram os peões pretos.", "1w6b3ax.3 1jaa115.0 1m51c0m.1 r03fjh.0 onhd7s.0 hmiua9.0 i8osw1.0 1ktdj99.0 jxnpaf.0 1rc4gjq.2"],
+    ["Espanhola, defesa Morphy", "O peão em a6 pergunta ao bispo se ele troca ou recua.", "izh0ez.7 1bbdepz.0 bya0ir.2 yr88sz.0 sa0ixn.0 b66xuv.0 cpitp1.0 1mej79b.1 163s7kr.0 1spntoz.1 1jax8qn.0 1gritiv.3 1ers8wm.0 132jo8s.0 1gnzvly.1 d8ayxm.1 wpru9j.0 2uigyi.2 50q9cy.0 7mihb7.1 vxtmkp.1 1am4omf.0 gcnry5.0 1qsus70.1 1x6flqn.0 1mufrmk.0 czim4y.0 1ownol8.0 hxflu6.0 19yws7u.1 17yyaqm.6 1gy2rkh.1 1h5xmwj.0 4b17ad.0 1dul4st.0 gek336.0 16asyyb.2 1stlm3y.1 2g5u6z.0"],
+    ["Espanhola Fechada", "Os dois lados mantêm o centro e manobram com calma.", "1j5k5qi.0 1sre5oj.5 erfjmz.1 1tdxrw0.1 j4y6n.0 1etbhow.0 p0dgs6.0 7xk35t.0 1x5roqq.2 10573w6.1 1stuhan.0 1g0gzmv.0 yn1i8v.0 15y9ajs.5 1lm2qd4.3 zu84iv.0 133d7l7.0 fguyoc.0 155juzh.0 1apnexq.1 1yz7k1f.0 wnbw40.4 5fn9it.0 mxc6kr.0 svfahl.0 33dgoi.1 183yo25.1 u249hl.0 bp9byx.4 1qk7526.1 8zln30.0 1u04g3y.0 nq7j9i.0 1eirr6g.0 1j0m9hm.0 1wad04m.2 8mte9b.0 9rm569.2 1t5hogw.0 6hkdbt.0 5taham.1 10plylg.0 18s8ogj.3 1nxjjuq.3 15no7ba.0 18af32a.0 1gev84y.0 18r1v6g.3 c0z3tw.2 8h9qd2.0 1wumpnm.1 11j4sui.0 ip96jt.0"],
+    ["Espanhola Aberta", "As pretas capturam em e4 e buscam jogo ativo das peças.", "14b782k.5 1480cez.4 189xs3.4 1m66t38.4 iy2bja.0 hdck2q.2 11yjbz8.0 ikad3m.0 1903to1.0 f2oy3u.0 14l888l.0 1703uy7.4 1wooc7x.0 br6gab.0 5bkphn.1 9vu9s8.0 1vq3v6z.0 2tntmc.1 m70rag.0 li6pdo.0 1h55cs6.3 e6e5mz.0 7yhlpd.0 ykxeqp.2 625om6.1 2p33rp.0 64esy.1 bbhkud.0 1c8zv8d.2 3bwcin.0 1ysg88u.1 lkgnhz.0 qcudbk.0"],
+    ["Espanhola, ataque Marshall", "As pretas dão um peão em troca de ataque ao rei.", "tjb26e.3 vv6eku.0 167snz0.1 1rc3ld7.0 43u2pp.1 10a6989.2 1qyzuiv.0 bfn2sg.0 70hjsz.0"],
+    ["Abertura Catalã", "Une o Gambito da Dama ao bispo em g2, que pressiona a grande diagonal.", "1anzvi8.5 kos6xf.4 b1466h.0 1rmyemq.4 64kagt.0 1qnvsdg.2 12oah7i.1 dz7rdg.0 1krzzcd.1 7jtuy.0 9v1pt6.0 1cedq18.0 1kl18n.0 rldxlq.4 1789zj4.2 5q5jcc.0 dyionu.0 1nz5tbq.3 ec5bxl.0 1qnfhf.3 4dcsgl.1 hg2dcs.1 1ewtipr.0 2g6ljb.1 1v2e51o.0 a2gsu9.0 95pdnw.0 1o5ocns.1 149vbm5.2 d67cuq.0 vh1z1l.0 nikyeg.0"],
+    ["Contragambito Blumenfeld", "Dá um peão para ganhar o centro.", "gdaept.2 pe6mju.1 1laf0pd.0"],
+    ["Defesa Bogoíndia", "O xeque em b4 ajuda a trocar peças e a rocar depressa.", "1pr601t.3 1wbosww.0 1xyer0q.1 k6jw3z.0 yoqhlh.0 4g2vlw.0 1y6o8fl.0 onvgwd.0 1jks18k.3 t5uzrz.2 16zdisl.2 mo788x.1 jz2kuk.2 1alrg49.0 13md4l9.0 1je2dbr.1 3i2yv8.0 1ozwqrd.2 z2bn1m.0 fhplsb.0 thq6sj.1"],
+    ["Defesa Índia da Dama", "O fianqueto da ala da dama controla a casa e4.", "1uvc2wt.5 h8dv5i.2 9ic84d.0 1hhlffw.3 1iqsipj.0 xhjkff.0 1e474v7.0 1gbqu9c.0 9xjw7d.3 16dl9sh.0 b2z1a7.2 hnrucm.0 9e8yt6.0 1mzo1k4.0 1vbgw4y.0 1xb2h62.0 txszko.3 1cmle05.0 1bm9qxv.0 rp06po.2 bqyg45.1 m1r7ex.0 1ru2k8l.0 wy6645.0 5zlka5.0 15hd55y.1 8pogtc.0 1thm7jz.1 1yt4ed1.0 rx4074.0 17zu40y.0 rm96mw.0 1h6pfl7.0 18g1z1j.0 18qcngp.0 1phrkkw.2 s6dkc5.2 1u8x43u.2 gsxbvj.0 mziy2x.1 2idikf.0 caohut.0 akdw4a.5 kz2vjv.1 9oojq7.0 1o0gvrx.0 1oy46gb.2 1w9cd94.0 1wjiply.2 gppd62.0 1ie9kh1.0 123yrsl.1 1irvyv3.4 22yw6j.3 1ky6my9.1 1f18c1k.0 15u1tho.0 1lxpllt.1 18112d9.1 1o0r2vq.0 17pwnlj.0 hmakze.1 wxgnay.3 1nhy7os.0 j2166s.0 13x17nd.0 8flqbf.0 28huyo.0 w206fv.3 jpmaju.0 hrnwyt.2 p1yja6.0 1o8k097.0"],
+    ["Defesa Nimzoíndia", "O bispo crava o cavalo de c3 e disputa a casa e4.", "1r4dagj.6 wnqzge.0 17qd95e.2 t6q5io.0 1d49ata.0 12bm5ya.0 tpmox5.0 1l66x9m.3 wwxcjh.0 1v7x01o.1 1xiuxld.0 lgwwja.2 1c4lneh.0 wz1ahg.2 1vf8bvf.1 1yc6qnk.0 1hpn53w.1 eqv61d.0 k541up.0 135zfew.5 v4dpv.0 lau2t3.3 phd7od.1 l3fj68.0 9a1rwa.1 1cqyjwg.0 9zxs6e.0 vun9qf.3 agqwju.2 1nvpklr.2 1x2baet.2 smc080.1 tvjv83.0 ywhg59.0 13r6kr8.0 tyuv57.0 1lsqqbe.1 b5w9we.0 1458kjl.0 1xl8h0q.2 1gz2i05.0 12hpdbl.0 1dhw2hl.0 17amkhr.4 11aedr2.1 sdnk6h.0 znplcm.4 ynmlg3.4 1jufv6t.1 1lbikei.1 boz1ba.2 1jwfz97.2 1ulsuuz.1 warmym.0 1eh2hv2.0 184006d.0 1pqvn5x.0 1e57sjk.0 1otwi4z.3 1bmzgwg.0 1f991lw.0 1aio55z.2 1pbcflb.0 1oadkq2.0 17x1gqa.0 158lh5m.2 1kdhbfb.0 d3bbi9.1 1xod6zj.1 lj2x8d.0"],
+    ["Nimzoíndia, variante Sämisch", "As brancas aceitam peões dobrados em troca do par de bispos.", "1ft7bso.2 1axmbj.0 e65jkp.1 v0rqwt.1 1kuzquo.0 1hwqt8y.1 1ubdya9.0 2fse75.0 1qmark6.0 s4inyh.1 ddak2x.0"],
+    ["Nimzoíndia, variante Clássica", "A dama em c2 evita peões dobrados.", "s98bym.4 2mc0lr.0 132nvxl.0 1jpuv9p.1 1i255l.2 1qau7vi.2 nh2erg.0 1o11280.0 173hssd.0 dfcbsj.3 11skxep.0 nmu2l4.2 3mh63.0 1935p1z.2 ss8v3t.0 9rr7kh.0 1bhgm4y.1 ngv133.0 hckp5h.2 6uc3t7.0 1nhsl0h.0 1q82s7.0 13kwwl0.1"],
+    ["Índia do Rei, variante do Fianqueto", "O bispo em g2 protege o rei e segura o centro.", "1rgi7sa.4 1bvopi4.3 4kro1m.0 tc7ikb.1 jdoiyg.2 r8y41c.0 qlfe7a.0 1y3n9xe.0 170cox0.0 ed04w.0 12bgpsu.2 13o0ihc.0 12v6bx4.0 1dp7ohx.0 187no6h.0 1bhykvo.0 1vwm02v.0 1fbjaw8.2 15arzq5.0 2dsrxv.1 1ioss3e.0 1lsyi2b.0 pu376.2 takaxd.1 1k2edt3.1 ljoob2.0 8x4pjj.0"],
+    ["Defesa Índia do Rei", "As pretas deixam o centro para as brancas e contra-atacam com e5 ou c5.", "a5q2sa.5 3jkhru.0 e9lk3x.0 1wam3d1.0 l86kbw.7 40svsc.2 xygxp2.0 1214pmj.0 1675rce.0 1q3yhu4.0 18unr1w.0 1mtt1mi.6 1170g2l.6 3vlrfw.0 l2h0zs.1 14e0l86.1 w91ofg.0 1jwnjgc.3 10dy5kr.0 cjujr3.0 rdixal.1 mycvz5.0 1aebn8l.0 y1hvyd.0 iyfeu2.3 19zfpd4.0 1fv8r9n.2 1j6ega4.1 87zcov.0 6q7hzn.0 11jq1ta.0 a8xaqi.2 kf4occ.0 i07rcc.0 206v4j.0 1itkw3y.0 sf5in2.4 bqjr86.0 fqn0it.0 f0advb.0 m9qta0.2 ymryo3.0 1vtdz1k.0 1hcwit7.1"],
+    ["Índia do Rei, ataque dos Quatro Peões", "Centro máximo das brancas, jogo muito agudo.", "1igra6k.3 ts0heq.1 zil6gb.0 tguxji.1 1spz5xj.0 zewnhg.1 jldaz4.1 21nbh6.0"],
+    ["Índia do Rei, variante Sämisch", "O peão em f3 reforça e4 e prepara ataque.", "1yitgo6.4 ykujca.1 1laspv.0 tm5qw5.4 1362etl.1 1vuf6y3.0 14y7aw9.0 ypaqhb.1 138b8cx.0 gcomkr.2 1ms68c9.0 q7qytp.2 1fti0v7.1 og0wc4.1 8gq8ee.2 3qlra0.0 mw0cr9.0 1cznju2.0"],
+    ["Índia do Rei, variante Clássica", "Centro grande das brancas contra o ataque das pretas na ala do rei.", "16ms5h0.4 xwx07f.4 1b5jvng.0 6tog3l.4 s9z83g.0 1jbeauq.0 uizdvo.2 1ck3pch.0 1ljv9rq.0 18qa8zx.1 1lq8i20.0 1hqua0a.3 eoylz9.1 syvd5v.0 1t8iv3p.0 1k8qmqz.0 48zchl.0 22e303.2 1qsezj5.0 icxcsj.1 lx70wl.0 1fl5x5w.1"]
+  ];
+
   // src/professor.js
   var VALOR = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
   var NOME = { p: "peão", n: "cavalo", b: "bispo", r: "torre", q: "dama", k: "rei" };
+  var PLURAL = { p: "peões", n: "cavalos", b: "bispos", r: "torres", q: "damas" };
   var fem = (t) => t === "r" || t === "q";
   var oa = (t) => (fem(t) ? "a " : "o ") + NOME[t];
-  var seu = (t) => (fem(t) ? "sua " : "seu ") + NOME[t];
   var um = (t) => (fem(t) ? "uma " : "um ") + NOME[t];
+  var de = (t) => (fem(t) ? "da " : "do ") + NOME[t];
+  var ao = (t) => (fem(t) ? "à " : "ao ") + NOME[t];
+  var Cap = (s) => s[0].toUpperCase() + s.slice(1);
   var inv = (c) => c === "w" ? "b" : "w";
-  var pts = (t) => VALOR[t] + (VALOR[t] > 1 ? " pontos" : " ponto");
+  var col = (q) => q.charCodeAt(0) - 97;
+  var lin = (q) => +q[1] - 1;
+  var casa = (c, l) => c >= 0 && c < 8 && l >= 0 && l < 8 ? "abcdefgh"[c] + (l + 1) : null;
+  var rel = (q, cor) => cor === "w" ? +q[1] : 9 - +q[1];
+  var todas = (ch) => ch.board().flat().filter(Boolean);
+  var rei = (ch, cor) => todas(ch).find((x) => x.type === "k" && x.color === cor).square;
+  var POS = /* @__PURE__ */ new Map();
+  livro_default.forEach(([nome, ideia, ps]) => ps.split(" ").forEach((x) => {
+    const [k, q] = x.split(".");
+    POS.set(k, { nome, ideia, uso: parseInt(q, 36) });
+  }));
+  function fnv(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+    return h.toString(36);
+  }
+  var noLivro = (ch) => POS.get(fnv(ch.fen().split(" ").slice(0, 3).join(" "))) || null;
+  function abertura(mov) {
+    if (!mov.length || mov.length > 24) return null;
+    const c = new Chess();
+    let n = null;
+    for (const m of mov) {
+      c.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
+      n = noLivro(c) || n;
+    }
+    return n;
+  }
   function capturasDe(ch, cor) {
     let c = ch;
     if (c.turn() !== cor) {
@@ -6650,87 +6825,17 @@ button.ver{background:var(--verde);color:#fff}
   function emPerigo(ch, cor) {
     const r = /* @__PURE__ */ new Map();
     for (const m of capturasDe(ch, inv(cor))) {
-      const alvo = m.flags.includes("e") ? m.to[0] + m.from[1] : m.to;
-      const solta = !ch.attackers(alvo, cor).length;
+      const alvo = m.flags.includes("e") ? m.to[0] + m.from[1] : m.to, solta = !ch.attackers(alvo, cor).length;
       if (solta || VALOR[m.piece] < VALOR[m.captured]) r.set(alvo, { t: m.captured, por: m.piece, solta });
     }
     return r;
   }
-  var depoisDe = (ch, m) => {
-    const d = new Chess(ch.fen());
+  function trocas(ch, sq) {
+    const ms = ch.moves({ verbose: true }).filter((x) => x.to === sq && x.captured).sort((a, b) => VALOR[a.piece] - VALOR[b.piece]);
+    if (!ms.length) return 0;
+    const m = ms[0], d = new Chess(ch.fen());
     d.move({ from: m.from, to: m.to, promotion: m.promotion });
-    return d;
-  };
-  function explicar(ch, lance, linha) {
-    const m = ch.moves({ verbose: true }).find((x) => x.from + x.to + (x.promotion || "") === lance);
-    if (!m) return null;
-    const eu = m.color, ele = inv(eu), d = depoisDe(ch, m), p = m.promotion || m.piece;
-    const volta = d.moves({ verbose: true }).filter((x) => x.to === m.to && x.captured);
-    const mova = m.flags.includes("k") || m.flags.includes("q") ? `Faça o roque: mova o rei de ${m.from} para ${m.to}.` : `Mova ${seu(m.piece)} de ${m.from} para ${m.to}.`;
-    const aula2 = (titulo, por, regra) => ({ m: lance, titulo, texto: [mova, por, regra].filter(Boolean).join(" ") });
-    const num = +ch.fen().split(" ")[5], pecas2 = ch.board().flat().filter((x) => x && x.type !== "p" && x.type !== "k"), final = pecas2.reduce((s, x) => s + VALOR[x.type], 0) <= 20;
-    if (d.isCheckmate()) return aula2("dar xeque-mate", "O rei dele fica atacado e sem nenhuma fuga.", "É a jogada que ganha a partida.");
-    if (linha && linha.mate > 1) return aula2("buscar o mate", `Esta jogada leva ao xeque-mate em ${linha.mate} lances, se você acertar os próximos.`, "Antes de capturar peças, veja se dá para prender o rei.");
-    if (ch.inCheck()) {
-      const quem = ch.attackers(ch.board().flat().find((x) => x && x.type === "k" && x.color === eu).square, ele);
-      if (m.piece === "k") return aula2("sair do xeque", m.captured ? `O rei captura ${oa(m.captured)} e fica fora de ataque.` : "O rei vai para uma casa que ninguém ataca.", "No xeque há três saídas: fugir, capturar quem ataca ou bloquear.");
-      if (quem.includes(m.to)) return aula2("sair do xeque", `Assim você captura ${oa(m.captured)} que dá o xeque.`, "Capturar quem ataca costuma ser melhor do que fugir.");
-      if (!m.captured) return aula2("sair do xeque", `${fem(m.piece) ? "Ela" : "Ele"} entra na frente e tapa o ataque ao rei.`, "No xeque há três saídas: fugir, capturar quem ataca ou bloquear.");
-    }
-    if (m.promotion) return aula2("promover o peão", `O peão chega ao fim do tabuleiro e vira ${NOME[m.promotion]}.`, "Por isso um peão livre vale muito no fim da partida.");
-    if (m.captured) {
-      const g = VALOR[m.captured], x = VALOR[m.piece];
-      if (!volta.length) return aula2("capturar de graça", `Você ganha ${um(m.captured)}, que vale ${pts(m.captured)}, e ele não tem como capturar de volta.`, "Antes de jogar, procure sempre peças soltas.");
-      if (g > x) return aula2("fazer boa troca", `Mesmo se ele capturar de volta, você ganha ${um(m.captured)} (${pts(m.captured)}) e perde ${um(m.piece)} (${pts(m.piece)}).`, "Compare sempre o valor das peças antes da troca.");
-      if (g === x) {
-        const s = pecas2.reduce((a, q) => a + (q.color === eu ? 1 : -1) * VALOR[q.type], 0);
-        return aula2("trocar peças", `É uma troca igual: ${um(m.piece)} por ${um(m.captured)}.`, s > 0 ? "Quem está na frente ganha com as trocas, porque sobram menos peças para ele reagir." : "Na troca igual, veja se a sua posição fica melhor depois.");
-      }
-      if (g < x) return aula2("capturar com cálculo", `Você ganha ${um(m.captured)} (${pts(m.captured)}). Ele pode capturar ${seu(m.piece).replace(/^seu/, "o seu").replace(/^sua/, "a sua")} de volta, mas o computador viu que compensa.`, "Antes de entrar numa troca, conte todas as capturas dos dois lados.");
-    }
-    const antesP = emPerigo(ch, eu), depoisP = emPerigo(d, eu);
-    const minha = antesP.get(m.from);
-    if (minha && !depoisP.has(m.to) && m.piece !== "p") return aula2("salvar " + (fem(m.piece) ? "a " : "o ") + NOME[m.piece], minha.solta ? `${fem(m.piece) ? "Ela está" : "Ele está"} em risco em ${m.from} e sem proteção.` : `Um${fem(minha.por) ? "a" : ""} ${NOME[minha.por]} ataca ${seu(m.piece)}, que vale mais.`, "Na sua vez, veja primeiro o que ele pode capturar.");
-    const livre = !volta.length || !depoisP.has(m.to) && d.attackers(m.to, eu).length;
-    if (m.flags.includes("k") || m.flags.includes("q")) return aula2("proteger o rei", "O roque guarda o rei no canto e põe a torre em jogo.", "Tente fazer o roque nos primeiros dez lances.");
-    const alvos2 = capturasDe(d, eu).filter((x) => x.from === m.to && (!d.attackers(x.to, ele).length || VALOR[x.captured] > VALOR[p]));
-    const xeque = d.inCheck() && d.attackers(d.board().flat().find((x) => x && x.type === "k" && x.color === ele).square, eu).includes(m.to);
-    if (livre && !m.captured) {
-      if (xeque && alvos2.length) return aula2("ataque duplo", `${oa(p)[0].toUpperCase() + oa(p).slice(1)} dá xeque e também ataca ${oa(alvos2[0].captured)} em ${alvos2[0].to}.`, "Ele só pode resolver um problema por vez.");
-      const fortes = [...new Map(alvos2.map((x) => [x.to, x])).values()].sort((a, b) => VALOR[b.captured] - VALOR[a.captured]);
-      if (fortes.length > 1 && !d.inCheck()) return aula2("ataque duplo", `Ataca ao mesmo tempo ${oa(fortes[0].captured)} em ${fortes[0].to} e ${oa(fortes[1].captured)} em ${fortes[1].to}.`, "Ele só pode resolver um problema por vez.");
-      const salvas = [...antesP].filter(([q]) => q !== m.from && !depoisP.has(q)).sort((a, b) => VALOR[b[1].t] - VALOR[a[1].t]);
-      if (salvas.length) return aula2("defender " + (fem(salvas[0][1].t) ? "a " : "o ") + NOME[salvas[0][1].t], `${seu(salvas[0][1].t)[0].toUpperCase() + seu(salvas[0][1].t).slice(1)} em ${salvas[0][0]} estava em perigo e deixa de estar.`, "Peça protegida é mais difícil de perder.");
-      if (xeque) return aula2("dar xeque", "O rei dele é obrigado a responder e você escolhe o ritmo do jogo.", "Dê xeque quando ele melhora a sua posição, não só por dar.");
-      if (fortes.length) return aula2("ameaçar " + (fem(fortes[0].captured) ? "a " : "o ") + NOME[fortes[0].captured], `Você passa a atacar ${oa(fortes[0].captured)} em ${fortes[0].to}.`, "Ameaçar obriga o adversário a se defender em vez de atacar.");
-    }
-    if (num <= 12 && !final) {
-      if (m.piece === "p" && /^[cdef][45]$/.test(m.to) && "de".includes(m.to[0])) return aula2("dominar o centro", "O peão ocupa uma das quatro casas do meio do tabuleiro.", "Do centro, as peças alcançam mais casas.");
-      if ((m.piece === "n" || m.piece === "b") && m.from[1] === (eu === "w" ? "1" : "8")) return aula2("tirar as peças de casa", `${fem(m.piece) ? "A" : "O"} ${NOME[m.piece]} sai da fileira inicial e entra no jogo.`, "No começo, mova cada peça uma vez antes de repetir a mesma.");
-      if (m.piece === "p") {
-        const abre = ["b", "q"].filter((t) => d.board().flat().some((x) => x && x.color === eu && x.type === t && alcance(d, x.square) > alcance(ch, x.square)));
-        if (abre.length) return aula2("abrir caminho", `Com esse peão à frente, ${seu(abre[0])} passa a alcançar mais casas.`, "Bispo, torre e dama precisam de caminho livre.");
-      }
-    }
-    if (m.piece === "p" && passado(d, m.to, eu)) return aula2("avançar o peão livre", "Nenhum peão dele consegue mais barrar ou capturar esse peão no caminho.", "Peão livre que avança vira dama, ou prende as peças dele na defesa.");
-    if (m.piece === "r" && !d.board().flat().some((x) => x && x.type === "p" && x.square[0] === m.to[0]) && m.to[0] !== m.from[0]) return aula2("ocupar a coluna aberta", `Não há peões na coluna ${m.to[0]}, então nenhum peão tapa a torre.`, "Torre gosta de coluna sem peão.");
-    if (m.piece === "k" && final) return aula2("usar o rei", "Com poucas peças no tabuleiro, o rei pode ajudar no jogo.", "No fim da partida o rei é uma peça forte.");
-    if ("nbrq".includes(m.piece)) {
-      const a = alcance(ch, m.from), b = alcance(d, m.to);
-      if (b > a) return aula2("melhorar " + (fem(m.piece) ? "a " : "o ") + NOME[m.piece], `Em ${m.to} ${fem(m.piece) ? "ela" : "ele"} alcança ${b} casas. Em ${m.from} alcançava ${a}.`, "Peça que alcança mais casas vale mais no jogo.");
-    }
-    const prox = linha && linha.pv && linha.pv[2];
-    if (prox) {
-      const e = new Chess(d.fen());
-      let k = null;
-      try {
-        e.move({ from: linha.pv[1].slice(0, 2), to: linha.pv[1].slice(2, 4), promotion: linha.pv[1][4] });
-        k = e.get(prox.slice(0, 2));
-      } catch {
-      }
-      if (k) return aula2("preparar o próximo lance", `A ideia é continuar com ${oa(k.type)} de ${prox.slice(0, 2)} para ${prox.slice(2, 4)}, se ele deixar.`, "Pense sempre em dois lances: este e o seguinte.");
-    }
-    return aula2("jogar com calma", "O computador escolheu esta entre as melhores da posição.", "Antes de soltar a peça, confira o que ele pode capturar.");
+    return Math.max(0, VALOR[m.captured] - trocas(d, sq));
   }
   function alcance(ch, sq) {
     const p = ch.get(sq);
@@ -6741,17 +6846,145 @@ button.ver{background:var(--verde);color:#fff}
     }
     return n;
   }
-  function passado(ch, sq, cor) {
-    const c = sq.charCodeAt(0), l = +sq[1];
-    return !ch.board().flat().some((x) => x && x.type === "p" && x.color !== cor && Math.abs(x.square.charCodeAt(0) - c) < 2 && (cor === "w" ? +x.square[1] > l : +x.square[1] < l));
-  }
-  function aulas(ch, linhas) {
-    const nota2 = (l) => l.mate ? l.mate > 0 ? 1e5 - l.mate : -1e5 - l.mate : l.cp, ls = linhas.slice().sort((a, b) => nota2(b) - nota2(a)), r = [];
-    for (const l of ls) {
-      if (nota2(ls[0]) - nota2(l) > 70 || r.length > 2) break;
-      const a = explicar(ch, l.pv[0], l);
-      if (a && !r.some((x) => x.titulo === a.titulo)) r.push(a);
+  var peao = (ch, cor, teste) => todas(ch).some((x) => x.type === "p" && x.color === cor && teste(x.square));
+  var passado = (ch, sq, cor) => !peao(ch, inv(cor), (q) => Math.abs(col(q) - col(sq)) < 2 && rel(q, cor) > rel(sq, cor));
+  var RAIOS = { b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+  RAIOS.q = [...RAIOS.b, ...RAIOS.r];
+  function emFila(ch, sq) {
+    const p = ch.get(sq), r = [];
+    for (const [dc, dl] of RAIOS[p.type] || []) {
+      const v = [];
+      for (let c = col(sq) + dc, l = lin(sq) + dl, q; (q = casa(c, l)) && v.length < 2; c += dc, l += dl) {
+        const x = ch.get(q);
+        if (x) v.push({ ...x, q });
+      }
+      if (v.length === 2) r.push(v);
     }
+    return r;
+  }
+  var entre = (a, m, b) => {
+    const s = Math.sign, dc = col(b) - col(a), dl = lin(b) - lin(a), ec = col(m) - col(a), el2 = lin(m) - lin(a);
+    return (dc === 0 || dl === 0 || Math.abs(dc) === Math.abs(dl)) && ec * dl === el2 * dc && s(ec) === s(dc) && s(el2) === s(dl) && Math.max(Math.abs(ec), Math.abs(el2)) < Math.max(Math.abs(dc), Math.abs(dl));
+  };
+  function nomeDoMate(d, m, eu, num) {
+    const k = rei(d, inv(eu)), at = d.attackers(k, eu), viz = [];
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
+      const q = (a || b) && casa(col(k) + a, lin(k) + b);
+      if (q) viz.push(q);
+    }
+    const dele = (q) => {
+      const x = d.get(q);
+      return x && x.color !== eu;
+    };
+    if (at.length === 1) {
+      const t = d.get(at[0]).type;
+      if (t === "n" && viz.every(dele)) return ["Mate sufocado", "O cavalo dá mate e o rei não foge porque as próprias peças fecham todas as casas."];
+      if ((t === "r" || t === "q") && rel(k, eu) === 8 && at[0][1] === k[1] && viz.filter((q) => rel(q, eu) === 7).every(dele)) return ["Mate do corredor", "O rei fica preso na última fileira pelos próprios peões e peças."];
+      if (num === 4 && m.piece === "q" && m.to === (eu === "w" ? "f7" : "f2")) return ["Mate do pastor", "A dama captura em " + m.to + " com apoio e o rei não tem saída."];
+    }
+    return ["Xeque-mate", "O rei dele fica atacado e sem nenhuma saída."];
+  }
+  function tema(ch, m, d, linha, jaNome) {
+    const eu = m.color, ele = inv(eu), p = m.promotion || m.piece, num = +ch.fen().split(" ")[5];
+    if (d.isCheckmate()) return nomeDoMate(d, m, eu, num);
+    if (linha && linha.mate > 1) return [`Mate em ${linha.mate}`, "Sequência forçada até o xeque-mate, se você acertar os próximos lances."];
+    const lv = noLivro(d);
+    if (lv && lv.nome !== jaNome) return [lv.nome, lv.ideia];
+    const pecas2 = todas(ch).filter((x) => x.type !== "p" && x.type !== "k"), final = pecas2.reduce((s, x) => s + VALOR[x.type], 0) <= 20, inicio2 = num <= 12 && !final;
+    const volta = d.moves({ verbose: true }).filter((x) => x.to === m.to && x.captured), perigoA = emPerigo(ch, eu), perigoD = emPerigo(d, eu);
+    const firme = !volta.length || !perigoD.has(m.to) && d.attackers(m.to, eu).length > 0;
+    const kD = rei(d, ele), xeque = d.inCheck(), dao = xeque ? d.attackers(kD, eu) : [];
+    const capA = capturasDe(ch, eu), capD = capturasDe(d, eu), vale = (x) => !d.attackers(x.to, ele).length || VALOR[x.captured] > VALOR[d.get(x.from).type];
+    if (m.promotion) return [m.promotion === "q" ? "Promoção a dama" : "Promoção a " + NOME[m.promotion], `O peão chega à última fileira e vira ${NOME[m.promotion]}.`];
+    if (dao.length > 1) return ["Xeque duplo", "Duas peças dão xeque ao mesmo tempo. O rei é obrigado a se mover."];
+    if (m.captured) {
+      const g = VALOR[m.captured], saldo = g - trocas(d, m.to), pt = (n) => n + (n > 1 ? " pontos" : " ponto");
+      if (!volta.length) return [m.flags.includes("e") ? "En passant" : g === 1 ? "Ganho de peão" : "Peça solta", `Captura ${oa(m.captured)} e ele não tem como capturar de volta.`];
+      if (saldo > 0) return [m.captured === "r" && (m.piece === "n" || m.piece === "b") ? "Ganho de qualidade" : "Ganho de material", `Contando todas as capturas em ${m.to}, você sai ${pt(saldo)} na frente.`];
+      if (!saldo) return [m.piece === m.captured ? "Troca de " + PLURAL[m.piece] : g === VALOR[m.piece] ? `Troca de ${NOME[m.piece]} por ${NOME[m.captured]}` : "Série de trocas", `Contando todas as capturas em ${m.to}, a troca é igual.` + (pecas2.reduce((a, q) => a + (q.color === eu ? 1 : -1) * VALOR[q.type], 0) > 2 ? " Você tem mais peças, então simplificar ajuda." : "")];
+      return [m.captured === "n" || m.captured === "b" ? m.piece === "r" ? "Sacrifício de qualidade" : "Sacrifício " + de(m.piece) : "Sacrifício " + de(m.piece), `Entrega ${oa(m.piece)} por ${um(m.captured)}, se ele capturar de volta. O cálculo do computador mostra que compensa.`];
+    }
+    if (xeque && !dao.includes(m.to)) return ["Xeque descoberto", `${Cap(oa(m.piece))} sai da frente e abre o xeque ${de(d.get(dao[0]).type)}.`];
+    const meus = capD.filter((x) => x.from === m.to && vale(x)), alvos2 = [...new Map(meus.map((x) => [x.to, x])).values()].sort((a, b) => VALOR[b.captured] - VALOR[a.captured]);
+    if (firme) {
+      const garfo = p === "n" ? "Garfo de cavalo" : p === "p" ? "Garfo de peão" : "Ataque duplo";
+      if (xeque && alvos2.length) return [garfo, `Dá xeque e ataca ${oa(alvos2[0].captured)} em ${alvos2[0].to} no mesmo lance.`];
+      if (!xeque && alvos2.length > 1) return [garfo, `Ataca ${oa(alvos2[0].captured)} em ${alvos2[0].to} e ${oa(alvos2[1].captured)} em ${alvos2[1].to} ao mesmo tempo.`];
+      for (const [a, b] of RAIOS[p] ? emFila(d, m.to) : []) {
+        if (a.color !== ele || b.color !== ele) continue;
+        if (a.type !== "p" && a.type !== "k" && VALOR[b.type] > VALOR[a.type]) return b.type === "k" ? ["Cravada", `Crava ${oa(a.type)} em ${a.q}: se ${fem(a.type) ? "ela" : "ele"} sair da linha, o rei fica em xeque.`] : ["Cravada relativa", `Se ${oa(a.type)} em ${a.q} sair da linha, você pode capturar ${oa(b.type)} atrás.`];
+        if (VALOR[a.type] > VALOR[p] && VALOR[b.type] > 1 && VALOR[b.type] < VALOR[a.type] && (VALOR[b.type] > VALOR[p] || d.attackers(b.q, ele).length === 0)) return ["Espeto", `Ataca ${oa(a.type)} em ${a.q}. Quando ${fem(a.type) ? "ela" : "ele"} sair, cai ${oa(b.type)} em ${b.q}.`];
+      }
+    }
+    const desc = !xeque && capD.filter((x) => x.from !== m.to && vale(x) && VALOR[x.captured] > 1 && entre(x.from, m.from, x.to) && !capA.some((y) => y.from === x.from && y.to === x.to))[0];
+    if (desc) return ["Ataque descoberto", `${Cap(oa(m.piece))} sai da frente e ${oa(d.get(desc.from).type)} em ${desc.from} passa a atacar ${oa(desc.captured)} em ${desc.to}.`];
+    if (ch.inCheck()) return m.piece === "k" ? ["Fuga do rei", "Sai do xeque para uma casa segura."] : ["Interposição", `${Cap(oa(m.piece))} entra na linha e bloqueia o xeque.`];
+    if (m.flags.includes("k")) return ["Roque pequeno", "Guarda o rei e põe a torre em jogo."];
+    if (m.flags.includes("q")) return ["Roque grande", "Guarda o rei e já coloca a torre na coluna d."];
+    const mp = perigoA.get(m.from);
+    if (mp && m.piece !== "p" && !perigoD.has(m.to)) return ["Retirada " + de(m.piece), mp.solta ? `${Cap(oa(m.piece))} estava atacad${fem(m.piece) ? "a" : "o"} e sem defesa em ${m.from}.` : `${Cap(oa(m.piece))} estava atacad${fem(m.piece) ? "a" : "o"} por ${um(mp.por)} em ${m.from}.`];
+    const sv = [...perigoA].filter(([q]) => q !== m.from && !perigoD.has(q)).sort((a, b) => VALOR[b[1].t] - VALOR[a[1].t])[0];
+    if (sv && firme) return [`Defesa ${de(sv[1].t)} em ${sv[0]}`, `${Cap(oa(sv[1].t))} estava em perigo e deixa de estar.`];
+    if (firme && xeque) return ["Xeque " + de(m.piece), "Obriga o rei a responder e mantém a iniciativa com você."];
+    if (firme && alvos2.length) return ["Ameaça " + ao(alvos2[0].captured), `Ataca ${oa(alvos2[0].captured)} em ${alvos2[0].to}.`];
+    const r = rel(m.to, eu);
+    if (m.piece === "n" && r >= 4 && r <= 6 && d.attackers(m.to, eu).some((q) => d.get(q).type === "p") && !peao(d, ele, (q) => Math.abs(col(q) - col(m.to)) === 1 && rel(q, eu) > r)) return ["Posto avançado", `O cavalo em ${m.to} é protegido por um peão e nenhum peão dele consegue expulsá-lo.`];
+    if (m.piece === "r") {
+      if (r === 7) return ["Torre na sétima", "A torre chega à sétima fileira, onde costuma atacar peões e prender o rei."];
+      const par = todas(d).find((x) => x.type === "r" && x.color === eu && x.square !== m.to && x.square[0] === m.to[0] && d.attackers(m.to, eu).includes(x.square));
+      if (par && m.from[0] !== m.to[0]) return ["Torres dobradas", `As duas torres se apoiam na coluna ${m.to[0]}.`];
+      if (m.from[0] !== m.to[0] && !peao(d, eu, (q) => q[0] === m.to[0])) return peao(d, ele, (q) => q[0] === m.to[0]) ? ["Coluna semiaberta", `A torre pressiona o peão dele na coluna ${m.to[0]}.`] : ["Coluna aberta", `A torre ocupa a coluna ${m.to[0]}, sem peões no caminho.`];
+    }
+    if (m.piece === "b" && /^[bg]/.test(m.to) && r === 2) return ["Fianqueto", `O bispo ocupa a grande diagonal a partir de ${m.to}.`];
+    if (m.piece === "p") {
+      const tens = [-1, 1].map((k) => casa(col(m.to) + k, lin(m.to) + (eu === "w" ? 1 : -1))).filter((q) => {
+        const x = q && d.get(q);
+        return x && x.color === ele && x.type === "p";
+      })[0];
+      if (tens) return ["cdef".includes(m.to[0]) ? "Ruptura no centro" : "Ruptura na ala " + (m.to[0] < "d" ? "da dama" : "do rei"), `O peão desafia o peão de ${tens} e pede a abertura da posição.`];
+      if (passado(d, m.to, eu) && r > 3) return ["Peão passado", "Nenhum peão dele consegue mais barrar ou capturar esse peão no caminho."];
+      const bh = casa(col(m.to), lin(m.to) + (eu === "w" ? -2 : 2));
+      if (/^[bg]/.test(m.to) && r === 3 && inicio2) {
+        const c = { b: "c", g: "f" }[m.to[0]] + (eu === "w" ? 1 : 8), x = d.get(c);
+        if (x && x.type === "b" && x.color === eu && bh) return ["Preparo do fianqueto", `Abre a casa ${m.to[0]}${eu === "w" ? 2 : 7} para o bispo.`];
+      }
+      if ("de".includes(m.to[0]) && (r === 4 || r === 5)) return ["Domínio do centro", `O peão ocupa ${m.to} e tira casas das peças dele.`];
+      if (r >= 4 && !"de".includes(m.to[0])) return ["Avanço na ala " + (m.to[0] < "d" ? "da dama" : "do rei"), "O peão avança e ganha espaço desse lado."];
+    }
+    if (inicio2 && (m.piece === "n" || m.piece === "b") && rel(m.from, eu) === 1) return ["Desenvolvimento " + de(m.piece), `${Cap(oa(m.piece))} entra no jogo e alcança ${alcance(d, m.to)} casas.`];
+    if (m.piece === "k" && final) return ["Rei ativo", "Com poucas peças no tabuleiro, o rei entra no jogo como peça de ataque e defesa."];
+    if ("nbrq".includes(m.piece)) {
+      const a = alcance(ch, m.from), b = alcance(d, m.to);
+      if (b > a) return ["Manobra " + de(m.piece), `Melhora a peça: alcança ${b} casas em ${m.to}, contra ${a} em ${m.from}.`];
+    }
+    return ["Lance posicional", "Está entre os melhores da posição segundo o computador."];
+  }
+  function seguida(ch, pv) {
+    const c = new Chess(ch.fen()), r = [];
+    for (const m of pv.slice(0, 4)) {
+      try {
+        r.push(notacao(c.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] }).san));
+      } catch {
+        break;
+      }
+    }
+    return r.slice(1);
+  }
+  function aulas(ch, linhas, mov = []) {
+    const nota2 = (l) => l.mate ? l.mate > 0 ? 1e5 - l.mate : -1e5 - l.mate : l.cp, ls = linhas.slice().sort((a, b) => nota2(b) - nota2(a)), ab = abertura(mov), r = [];
+    const tudo = [];
+    for (const l of ls) {
+      if (nota2(ls[0]) - nota2(l) > 70) break;
+      const m = ch.moves({ verbose: true }).find((x) => x.from + x.to + (x.promotion || "") === l.pv[0]);
+      if (!m) continue;
+      const d = new Chess(ch.fen());
+      d.move({ from: m.from, to: m.to, promotion: m.promotion });
+      const [titulo, por] = tema(ch, m, d, l, ab && ab.nome), seg = seguida(ch, l.pv), lv2 = noLivro(d);
+      tudo.push({ m: l.pv[0], san: notacao(m.san), titulo, livro: !!lv2 && titulo === lv2.nome, uso: lv2 ? lv2.uso : 0, nota: nota2(l), texto: por + (seg.length > 1 ? ` Sequência provável: ${seg.join(", ")}.` : "") });
+    }
+    const lv = tudo.filter((x) => x.livro).sort((a, b) => b.uso - a.uso || b.nota - a.nota), fora = tudo.filter((x) => !x.livro);
+    const ordem = lv.length && !(fora[0] && fora[0].nota - lv[0].nota > 30) ? [...lv, ...fora] : tudo;
+    for (const a of ordem) if (r.length < 3 && !r.some((x) => x.titulo === a.titulo)) r.push(a);
     return r;
   }
 
@@ -7159,15 +7392,15 @@ button.ver{background:var(--verde);color:#fff}
     mao = null;
     $("promo").hidden = true;
   }
-  function jogar(de, para, pr) {
+  function jogar(de2, para, pr) {
     if (!minhaVez()) return;
-    const op = S.ch.moves({ square: de, verbose: true }).filter((m) => m.to === para);
+    const op = S.ch.moves({ square: de2, verbose: true }).filter((m) => m.to === para);
     if (!op.length) return;
     if (op[0].promotion && !pr) {
-      promo = [de, para];
+      promo = [de2, para];
       return abrirPromo();
     }
-    const agora = Date.now(), mov = S.doc.jogo.mov, x = { m: de + para + (pr || ""), at: agora };
+    const agora = Date.now(), mov = S.doc.jogo.mov, x = { m: de2 + para + (pr || ""), at: agora };
     if (S.doc.cfg.min) {
       const r = restante(S.doc, minhaCor(), agora);
       if (r <= 0) return relogio();
@@ -7342,14 +7575,14 @@ button.ver{background:var(--verde);color:#fff}
   var INI = { p: 8, n: 2, b: 2, r: 2, q: 1 };
   function capturas(cor) {
     const ad = cor === "w" ? "b" : "w", n = { w: {}, b: {} };
-    let pts2 = 0;
+    let pts = 0;
     for (const l of S.ch.board()) for (const p of l) if (p && p.type !== "k") {
       n[p.color][p.type] = (n[p.color][p.type] || 0) + 1;
-      pts2 += (p.color === cor ? 1 : -1) * VALOR2[p.type];
+      pts += (p.color === cor ? 1 : -1) * VALOR2[p.type];
     }
     const extra = ["n", "b", "r", "q"].reduce((s, t) => s + Math.max(0, (n[ad][t] || 0) - INI[t]), 0), ls = [];
     for (const t of ["q", "r", "b", "n", "p"]) for (let k = Math.max(0, INI[t] - (n[ad][t] || 0) - (t === "p" ? extra : 0)); k > 0; k--) ls.push(ad + t);
-    return { ls, pts: pts2 };
+    return { ls, pts };
   }
   var mmss = (ms) => {
     const s = Math.max(0, Math.ceil(ms / 1e3));
@@ -7402,7 +7635,7 @@ button.ver{background:var(--verde);color:#fff}
     } else {
       t = (S.ch.inCheck() ? "Xeque. " : "") + (minhaVez() ? "Sua vez." : `Vez de ${nomeDele()}.`) + textoDica();
       if (ofertaMinha()) t += " Empate proposto.";
-      if (comAtaques(S.eu.nome) && dicaAtual() && dica.aulas.length) bs.push(["Aprender", () => {
+      if (comAtaques(S.eu.nome) && dicaAtual() && dica.aulas.length) bs.push(["Opções", () => {
         aula = 0;
         desenharDica();
       }]);
@@ -7416,7 +7649,7 @@ button.ver{background:var(--verde);color:#fff}
       a.dataset.b = ch;
       a.querySelectorAll("button").forEach((b) => b.remove());
       for (const [x, fn] of bs) {
-        const b = el("button", x, x === "Aceitar" || x === "Aprender" ? "pri" : "");
+        const b = el("button", x, x === "Aceitar" || x === "Opções" ? "pri" : "");
         b.onclick = fn;
         a.append(b);
       }
@@ -7505,6 +7738,7 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
   var comAjuda = (nome) => nome.trim().toLowerCase() === "papai";
   var comAtaques = (nome) => nome.trim().toLowerCase() === "calango";
   var ameacas = { chave: null, ls: [] };
+  var nomeAb = { k: null, v: null };
   function ataques() {
     if (!S || !S.assento || !S.ele || !comAtaques(S.eu.nome) || fim()) return [];
     const k = chavePos() + "|" + S.assento;
@@ -7524,7 +7758,7 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     sugerir(chave, m, linhas) {
       if (!S || !S.assento || S.fora || !minhaVez() || chave !== chavePos()) return;
       if (!S.ch.moves({ verbose: true }).some((x) => x.from + x.to + (x.promotion || "") === m)) return;
-      dica = { chave, m, aulas: comAtaques(S.eu.nome) ? aulas(S.ch, linhas) : [] };
+      dica = { chave, m, aulas: comAtaques(S.eu.nome) ? aulas(S.ch, linhas, S.doc.jogo.mov.map((x) => x.m)) : [] };
       desenharDica();
       desenharAviso();
     },
@@ -7540,7 +7774,7 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     const prof = comAtaques(S.eu.nome);
     if (!comAjuda(S.eu.nome) && !prof) return desenharDica();
     if (!semMotor) aquecer();
-    if (minhaVez() && !dicaAtual() && !semMotor) pensar(chavePos(), S.doc.jogo.mov.map((x) => x.m), S.doc.cfg.min ? Math.max(200, Math.min(2e3, restante(S.doc, minhaCor(), Date.now()) / 40)) : 2500, prof ? 5 : 1);
+    if (minhaVez() && !dicaAtual() && !semMotor) pensar(chavePos(), S.doc.jogo.mov.map((x) => x.m), S.doc.cfg.min ? Math.max(200, Math.min(2e3, restante(S.doc, minhaCor(), Date.now()) / 40)) : 2500, prof ? S.doc.jogo.mov.length < 16 ? 8 : 5 : 1);
     desenharDica();
   }
   function seta(m, e) {
@@ -7563,14 +7797,14 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     g.querySelector("path").setAttribute("d", m ? seta(m, 0.09) : at.map((x) => seta(x, 0.06)).join(""));
     $("aula").hidden = !a;
     if (!a) return;
-    $("aula").querySelector("h2").textContent = a.titulo[0].toUpperCase() + a.titulo.slice(1);
+    $("aula").querySelector("h2").textContent = a.san + ": " + a.titulo;
     const p = $("aula").querySelector("p");
     if (p.textContent !== a.texto) {
       p.textContent = a.texto;
       p.scrollTop = 0;
     }
     const bs = au.map((x, i) => {
-      const b = el("button", au.length > 1 ? "Jogada " + (i + 1) : "Jogada", i === aula ? "pri" : "");
+      const b = el("button", x.san, i === aula ? "pri" : "");
       b.setAttribute("aria-pressed", i === aula);
       b.onclick = () => {
         aula = i;
@@ -7586,8 +7820,9 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
   };
   function textoDica() {
     if (comAtaques(S.eu.nome)) {
-      const n = new Set(ataques().map((m2) => m2.slice(2))).size;
-      return (n ? ` ${n} ${n > 1 ? "peças suas" : "peça sua"} em risco.` : " Nenhuma peça sua em risco.") + (!minhaVez() || semMotor ? "" : !dicaAtual() ? " Professor pensando." : dica.aulas.length ? ` Ideia: ${dica.aulas[0].titulo}.` : "");
+      const n = new Set(ataques().map((m2) => m2.slice(2))).size, k = chavePos();
+      if (nomeAb.k !== k) nomeAb = { k, v: abertura(S.doc.jogo.mov.map((x2) => x2.m)) };
+      return (nomeAb.v ? ` ${nomeAb.v.nome}.` : "") + (n ? ` ${n} em risco.` : "") + (!minhaVez() || semMotor ? "" : !dicaAtual() ? " Calculando opções." : dica.aulas.length ? ` Opções: ${dica.aulas.map((x2) => x2.san).join(", ")}.` : "");
     }
     if (!comAjuda(S.eu.nome) || !minhaVez()) return "";
     const m = dicaAtual();

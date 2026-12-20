@@ -113,8 +113,8 @@ input[type=text]:focus{border-color:var(--cobalto);outline:0}
 #pecas svg{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transition:transform .2s ease-out}
 #pecas svg.ja{transition:none}
 #pecas svg.mao{transition:none;z-index:3;filter:drop-shadow(0 6px 6px #14213d66)}
-#dica{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#dica[hidden]{display:none}#dica path{fill:#1e7b4f;fill-opacity:.8;stroke:#fff;stroke-width:.04}
-.jog .aj{font-size:13px;font-weight:600;background:var(--verde);color:#fff;border-radius:8px;padding:1px 7px;white-space:nowrap;flex:none}
+#dica{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#dica[hidden]{display:none}#dica path{fill:#1e7b4f;fill-opacity:.8;stroke:#fff;stroke-width:.04}#dica.ataque path{fill:#b93a26;stroke-width:.03}
+.jog .aj{font-size:13px;font-weight:600;background:var(--verde);color:#fff;border-radius:8px;padding:1px 7px;white-space:nowrap;flex:none}.jog .aj.at{background:var(--barro)}
 #promo{position:absolute;inset:0;background:#14213daa;display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;font-weight:700;z-index:5}
 #promo div{display:flex;gap:8px}
 #promo button{width:min(64px,calc(var(--b)/5));height:min(64px,calc(var(--b)/5));padding:4px;background:#fff}
@@ -7223,6 +7223,7 @@ button.ver{background:var(--verde);color:#fff}
     const nome = eu ? S.eu.nome : nomeDele();
     nm.append(el("b", nome));
     if (comAjuda(nome)) nm.append(el("span", "com computador", "aj"));
+    if (comAtaques(nome)) nm.append(el("span", "vê ataques", "aj at"));
     nm.append(cap);
     const dir = S.doc.cfg.min ? el("time") : el("span", cor === "w" ? "Brancas" : "Pretas", "pl");
     d.replaceChildren(i, nm, dir);
@@ -7357,6 +7358,8 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     $("convp").textContent = "Quem tocar no link entra direto nesta mesa.";
   }
   var comAjuda = (nome) => nome.trim().toLowerCase() === "papai";
+  var comAtaques = (nome) => nome.trim().toLowerCase() === "calango";
+  var ataques = () => S && S.assento && comAtaques(S.eu.nome) && minhaVez() ? [...new Set(S.ch.moves({ verbose: true }).filter((m) => m.captured).map((m) => m.from + m.to))] : [];
   var dica = null;
   var semMotor = false;
   var chavePos = () => S.cod + "|" + S.doc.jogo.n + "|" + S.doc.jogo.mov.map((x) => x.m).join(" ");
@@ -7379,15 +7382,12 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
   });
   var dicaAtual = () => dica && S && S.assento && minhaVez() && dica.chave === chavePos() ? dica.m : null;
   function pedirDica() {
-    if (!comAjuda(S.eu.nome)) return;
+    if (!comAjuda(S.eu.nome)) return desenharDica();
     if (!semMotor) aquecer();
     if (minhaVez() && !dicaAtual() && !semMotor) pensar(chavePos(), S.doc.jogo.mov.map((x) => x.m), S.doc.cfg.min ? Math.max(200, Math.min(2e3, restante(S.doc, minhaCor(), Date.now()) / 40)) : 2500);
     desenharDica();
   }
-  function desenharDica() {
-    const m = dicaAtual(), g = $("dica");
-    g.toggleAttribute("hidden", !m);
-    if (!m) return;
+  function seta(m, e) {
     const pt = (q) => {
       let c = "abcdefgh".indexOf(q[0]), l = 8 - q[1];
       if (orient === "b") {
@@ -7396,10 +7396,20 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
       }
       return [c + 0.5, l + 0.5];
     };
-    const [x, y] = pt(m.slice(0, 2)), [X, Y] = pt(m.slice(2, 4)), d = Math.hypot(X - x, Y - y), u = (X - x) / d, v = (Y - y) / d, bx = X - u * 0.42, by = Y - v * 0.42;
-    g.querySelector("path").setAttribute("d", `M${x + u * 0.3 - v * 0.09} ${y + v * 0.3 + u * 0.09}L${bx - v * 0.09} ${by + u * 0.09}L${bx - v * 0.24} ${by + u * 0.24}L${X} ${Y}L${bx + v * 0.24} ${by - u * 0.24}L${bx + v * 0.09} ${by - u * 0.09}L${x + u * 0.3 + v * 0.09} ${y + v * 0.3 - u * 0.09}z`);
+    const [x, y] = pt(m.slice(0, 2)), [X, Y] = pt(m.slice(2, 4)), d = Math.hypot(X - x, Y - y), u = (X - x) / d, v = (Y - y) / d, k = e * 4.6, a = e * 2.7, bx = X - u * k, by = Y - v * k;
+    return `M${x + u * 0.3 - v * e} ${y + v * 0.3 + u * e}L${bx - v * e} ${by + u * e}L${bx - v * a} ${by + u * a}L${X} ${Y}L${bx + v * a} ${by - u * a}L${bx + v * e} ${by - u * e}L${x + u * 0.3 + v * e} ${y + v * 0.3 - u * e}z`;
+  }
+  function desenharDica() {
+    const m = dicaAtual(), at = ataques(), g = $("dica");
+    g.toggleAttribute("hidden", !m && !at.length);
+    g.classList.toggle("ataque", !m);
+    g.querySelector("path").setAttribute("d", m ? seta(m, 0.09) : at.map((x) => seta(x, 0.06)).join(""));
   }
   function textoDica() {
+    if (comAtaques(S.eu.nome) && minhaVez()) {
+      const n = ataques().length;
+      return n ? ` ${n} ${n > 1 ? "ataques possíveis" : "ataque possível"}.` : " Nenhum ataque agora.";
+    }
     if (!comAjuda(S.eu.nome) || !minhaVez()) return "";
     const m = dicaAtual();
     if (!m) return semMotor ? "" : " Computador pensando.";

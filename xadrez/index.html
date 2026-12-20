@@ -7359,7 +7359,23 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
   }
   var comAjuda = (nome) => nome.trim().toLowerCase() === "papai";
   var comAtaques = (nome) => nome.trim().toLowerCase() === "calango";
-  var ataques = () => S && S.assento && comAtaques(S.eu.nome) && minhaVez() ? [...new Set(S.ch.moves({ verbose: true }).filter((m) => m.captured).map((m) => m.from + m.to))] : [];
+  var ameacas = { chave: null, ls: [] };
+  function ataques() {
+    if (!S || !S.assento || !S.ele || !comAtaques(S.eu.nome) || fim()) return [];
+    const k = chavePos() + "|" + S.assento;
+    if (ameacas.chave === k) return ameacas.ls;
+    let c = S.ch;
+    const dele = minhaCor() === "w" ? "b" : "w";
+    if (c.turn() !== dele) {
+      const f = c.fen().split(" ");
+      f[1] = dele;
+      f[3] = "-";
+      c = new Chess(f.join(" "), { skipValidation: true });
+    }
+    const ls = [...new Set(c.moves({ verbose: true }).filter((m) => m.captured && m.captured !== "k").map((m) => m.from + m.to))];
+    ameacas = { chave: k, ls };
+    return ls;
+  }
   var dica = null;
   var semMotor = false;
   var chavePos = () => S.cod + "|" + S.doc.jogo.n + "|" + S.doc.jogo.mov.map((x) => x.m).join(" ");
@@ -7406,9 +7422,9 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     g.querySelector("path").setAttribute("d", m ? seta(m, 0.09) : at.map((x) => seta(x, 0.06)).join(""));
   }
   function textoDica() {
-    if (comAtaques(S.eu.nome) && minhaVez()) {
-      const n = ataques().length;
-      return n ? ` ${n} ${n > 1 ? "ataques possíveis" : "ataque possível"}.` : " Nenhum ataque agora.";
+    if (comAtaques(S.eu.nome)) {
+      const n = new Set(ataques().map((m2) => m2.slice(2))).size;
+      return n ? ` ${n} ${n > 1 ? "peças suas" : "peça sua"} em risco.` : " Nenhuma peça sua em risco.";
     }
     if (!comAjuda(S.eu.nome) || !minhaVez()) return "";
     const m = dicaAtual();

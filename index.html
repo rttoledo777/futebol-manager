@@ -45813,4 +45813,39 @@ tr.o167-oc{visibility:collapse}
   deserialize = function () { const r = _ds.apply(this, arguments); try { m182PoeABC(); } catch (e) { console.warn('ABC', e); } return r; };
 })();
 
+
+/* m182_energia.js  Energia só cai para quem jogou.
+ * Em dia sem jogo, o jogador descansa: a energia dele no fim do dia nunca fica abaixo da do começo.
+ * Antes, eventos do dia a dia (academia pesada, conversas e eventos do elenco) podiam tirar energia de quem
+ * nem entrou em campo. Continua caindo só para quem jogou naquele dia (clube ou seleção) e para quem
+ * voltou de data FIFA, que jogou pela seleção. Vale para todos os clubes, não só o seu. */
+(function () {
+  'use strict';
+  if (window.M182_ENERGIA) return; window.M182_ENERGIA = 1;
+  if (typeof finishDay !== 'function') return;
+  let fifa = null;
+  if (typeof fifaTick === 'function') {
+    const _ft = fifaTick;
+    fifaTick = function () {
+      const antes = Object.assign({}, (S.fifa && S.fifa.d) || {});
+      const r = _ft.apply(this, arguments);
+      try { const d = (S.fifa && S.fifa.d) || {}; if (Object.keys(d).some(k => !antes[k]) && fifa) fifaCalled().forEach(p => fifa.add(p.id)); } catch (e) { }
+      return r;
+    };
+  }
+  const _fd = finishDay;
+  finishDay = function (day) {
+    const pre = new Float32Array(S.P.length); for (let i = 0; i < S.P.length; i++) { const p = S.P[i]; pre[i] = p && p.en != null ? p.en : -1; }
+    fifa = new Set();
+    const r = _fd.apply(this, arguments);
+    try {
+      const jogou = new Set();
+      ((day && day.matches) || []).forEach(m => [m.H, m.A].forEach(sd => { if (!sd) return; (sd.app || []).forEach(id => jogou.add(id)); (sd.on || []).forEach(id => id != null && jogou.add(id)); }));
+      for (let i = 0; i < pre.length; i++) { const p = S.P[i]; if (!p || p.rt || pre[i] < 0 || jogou.has(i) || fifa.has(i)) continue; if (p.en < pre[i]) p.en = pre[i]; }
+    } catch (e) { console.warn('energia', e); }
+    fifa = null;
+    return r;
+  };
+})();
+
 </script></body></html>

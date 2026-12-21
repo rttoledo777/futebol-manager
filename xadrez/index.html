@@ -198,10 +198,11 @@ dialog h2{margin:0 0 6px;font-size:22px;line-height:1.15}dialog p{margin:0 0 16p
 #porta svg{width:96px;height:96px}
 #chamada2{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);width:min(380px,calc(100vw - 16px));background:#fff;border-radius:16px;box-shadow:0 8px 30px #14213d80;padding:14px;display:grid;gap:10px;text-align:center;font-size:19px;z-index:50}
 button.ver{background:var(--verde);color:#fff}
+#bDica{position:relative;font-size:24px;line-height:1}#bDica span{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}#bDica:not(.on) span{filter:grayscale(1);opacity:.5}#bDica:not(.on)::after{content:'';position:absolute;left:9px;right:9px;top:50%;height:3px;border-radius:2px;background:#fff;transform:rotate(-45deg);box-shadow:0 0 0 1.5px var(--cobalto)}
 #mic.mudo{background:var(--barro)!important}
 #acoes button.per{background:var(--barro);color:#fff}
 .ligado #rede::before{background:#6fe0a4}
-@media (max-width:420px){.ligado #placar{font-size:0}#acoes{gap:4px;padding-left:6px;padding-right:6px}}
+@media (max-width:420px){.ligado #placar{font-size:0}#topo{gap:2px}#topo button{width:40px}#acoes{gap:4px;padding-left:6px;padding-right:6px}}
 @media (max-width:345px){#acoes button{font-size:13px}#mesa #aviso.prof p{font-size:13.5px;line-height:1.18}}
 #nota{position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--tinta);color:#fff;border-radius:10px;padding:8px 16px;font-weight:600;z-index:40;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 </style>
@@ -253,7 +254,7 @@ button.ver{background:var(--verde);color:#fff}
 </main>
 
 <section id="mesa" hidden>
- <header id="topo"><button id="voltar" aria-label="Voltar ao início"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="placar"></b><span id="rede" role="status"></span><button id="mic" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/><path class="corte" d="M4 4l16 16"/></svg></button><button id="som" aria-label="Som"></button></header>
+ <header id="topo"><button id="voltar" aria-label="Voltar ao início"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="placar"></b><span id="rede" role="status"></span><button id="mic" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/><path class="corte" d="M4 4l16 16"/></svg></button><button id="bDica" hidden><span aria-hidden="true">🤖</span></button><button id="som" aria-label="Som"></button></header>
  <div class="jog" id="cima"></div>
  <div id="tab"><div id="casas"></div><div id="pecas"></div><svg id="dica" viewBox="0 0 8 8" aria-hidden="true" hidden><path/></svg>
   <div id="promo" hidden><span>Trocar o peão por</span><div></div></div>
@@ -7151,7 +7152,7 @@ button.ver{background:var(--verde);color:#fff}
     const cor = document.querySelector("[name=cor]:checked").value, min = +document.querySelector("[name=min]:checked").value;
     const cod = novoCodigo();
     const hostBranco = cor === "s" ? parseInt(aleatorio(1), 16) % 2 === 0 : cor === "w";
-    guarda.por("s:" + cod, { assento: "h", pid: aleatorio(6), eu: { ep: 1, nome, of: null, dec: null, re: 0, rev: 1 }, ele: null, doc: novoDoc({ hostBranco, min }), lido: 0 });
+    guarda.por("s:" + cod, { assento: "h", pid: aleatorio(6), eu: { ep: 1, nome, of: null, dec: null, re: 0, rev: 1, dicas: guarda.ler("dicas") !== false }, ele: null, doc: novoDoc({ hostBranco, min }), lido: 0 });
     abrir2(cod);
   }
   function abrir2(cod) {
@@ -7215,7 +7216,7 @@ button.ver{background:var(--verde);color:#fff}
   }
   var cfgOk = (c) => c && typeof c.hostBranco === "boolean" && [0, 5, 10, 30].includes(c.min);
   var pessoaOk = (p) => p && typeof p.nome === "string" && Number.isFinite(p.ep) && Number.isFinite(p.rev);
-  var limpa = (p) => ({ ep: p.ep, rev: p.rev, nome: p.nome.slice(0, 20) || "Adversário", of: p.of && typeof p.of.id === "string" ? p.of : null, dec: p.dec || null, re: p.re | 0 });
+  var limpa = (p) => ({ ep: p.ep, rev: p.rev, nome: p.nome.slice(0, 20) || "Adversário", of: p.of && typeof p.of.id === "string" ? p.of : null, dec: p.dec || null, re: p.re | 0, dicas: p.dicas !== false });
   function decidir() {
     const { h, g } = S.viu;
     if (S.assento || !h) return;
@@ -7233,7 +7234,7 @@ button.ver{background:var(--verde);color:#fff}
     let doc = novoDoc({ hostBranco: h.doc.cfg.hostBranco, min: h.doc.cfg.min }), ch = new Chess();
     for (const m of [h, g]) if (m) ({ doc, ch } = juntar(doc, ch, m.doc));
     const base = meu ? limpa(meu.eu) : { of: null, dec: null, re: 0, rev: 0 };
-    Object.assign(S, { assento, pid: aleatorio(6), eu: { ...base, ep, nome: meu ? base.nome : guarda.ler("nome") || "Adversário", rev: base.rev + 1 }, ele: dele ? { ...limpa(dele.eu), pid: dele.pid } : null, doc, ch, lido: 0 });
+    Object.assign(S, { assento, pid: aleatorio(6), eu: { ...base, ep, nome: meu ? base.nome : guarda.ler("nome") || "Adversário", rev: base.rev + 1, dicas: meu ? base.dicas : guarda.ler("dicas") !== false }, ele: dele ? { ...limpa(dele.eu), pid: dele.pid } : null, doc, ch, lido: 0 });
     $("porta").hidden = true;
     $("mesa").hidden = false;
     salvar();
@@ -7595,8 +7596,9 @@ button.ver{background:var(--verde);color:#fff}
     if (c.pts > 0) cap.append(el("em", "+" + c.pts));
     const nome = eu ? S.eu.nome : nomeDele();
     nm.append(el("b", nome));
-    if (comAjuda(nome)) nm.append(el("span", "com computador", "aj"));
-    if (comAtaques(nome)) nm.append(el("span", "com professor", "aj"));
+    const pp = eu ? S.eu : S.ele;
+    if (comAjuda(nome, pp)) nm.append(el("span", "com computador", "aj"));
+    if (comAtaques(nome, pp)) nm.append(el("span", "com professor", "aj"));
     nm.append(cap);
     const dir = S.doc.cfg.min ? el("time") : el("span", cor === "w" ? "Brancas" : "Pretas", "pl");
     d.replaceChildren(i, nm, dir);
@@ -7703,6 +7705,7 @@ button.ver{background:var(--verde);color:#fff}
     if (!S || !S.assento || S.fora) return;
     orient = minhaCor();
     const f = fim(), n = S.doc.jogo.n;
+    desenharBotaoDica();
     if (f) soltar();
     desenharCasas();
     desenharPecas();
@@ -7735,8 +7738,31 @@ ${naWeb ? location.href.split("#")[0] : SITE}#${S.cod}`;
     $("zap").href = "https://wa.me/?text=" + encodeURIComponent(textoConvite());
     $("convp").textContent = "Quem tocar no link entra direto nesta mesa.";
   }
-  var comAjuda = (nome) => nome.trim().toLowerCase() === "papai";
-  var comAtaques = (nome) => nome.trim().toLowerCase() === "calango";
+  var ehPapai = (nome) => nome.trim().toLowerCase() === "papai";
+  var ehCalango = (nome) => nome.trim().toLowerCase() === "calango";
+  var ligadas = (p = S && S.eu) => !p || p.dicas !== false;
+  var comAjuda = (nome, p) => ehPapai(nome) && ligadas(p);
+  var comAtaques = (nome, p) => ehCalango(nome) && ligadas(p);
+  function desenharBotaoDica() {
+    const b = $("bDica"), tem = !!S && !!S.assento && (ehPapai(S.eu.nome) || ehCalango(S.eu.nome)), on = tem && ligadas();
+    b.hidden = !tem;
+    if (!tem) return;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", on ? "Desligar as dicas do computador" : "Ligar as dicas do computador");
+  }
+  $("bDica").onclick = () => {
+    const on = !ligadas();
+    mudeiEu({ dicas: on });
+    guarda.por("dicas", on);
+    if (!on) {
+      pararMotor();
+      dica = null;
+      aula = -1;
+    }
+    nota(on ? "Dicas ligadas" : "Dicas desligadas");
+    publicarTudo();
+  };
   var ameacas = { chave: null, ls: [] };
   var nomeAb = { k: null, v: null };
   function ataques() {

@@ -45848,4 +45848,504 @@ tr.o167-oc{visibility:collapse}
   };
 })();
 
+
+// ======================= v184: retorno forte e proporcional dos investimentos =======================
+(function () {
+  'use strict';
+  if (window.__m184inv) return; window.__m184inv = 1;
+  const on = c => !!(c && !c.nat && !c.guest && c.eco && typeof ecoActive === 'function' && ecoActive(c));
+  const lvl = (c, a) => { try { return on(c) ? Math.max(1, Math.min(5, ecoEff(c, a) || 1)) : 1; } catch (e) { return 1; } };
+  const dfL = c => { try { return c && c.eco && c.eco.v84 ? Math.min(5, c.eco.v84.df || 0) : 0; } catch (e) { return 0; } };
+  const pct = v => Math.round(v * 100);
+  const fmt = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR');
+
+  // ---------- tabelas de efeito (uma fonte só para o jogo e para a tela) ----------
+  const DF_RIT = [0, 0.22, 0.32, 0.45, 0.6, 0.8];          // pontos por dia de calendário, por jogador em tratamento
+  const DF_MES = [0, 0.25, 0.45, 0.7, 1.0, 1.4];            // custo mensal do departamento físico (R$ mi)
+  const K = {
+    med: { heal: 0.15, en: 1.5 },                             // cura extra por nível; energia extra por dia por nível
+    est: { mando: 0.15, renda: 0.07 },                        // mando de campo e renda extra por nível
+    base: { po: 2, ov: 1 },                                   // potencial e força extra por nível nos garotos
+    staff: { dia: 0.006, idade: 29 },                         // chance diária de +1 por nível, até 29 anos
+    mkt: { com: 0.075 }                                       // patrocínio e loja extra por nível
+  };
+  window.M184K = { DF_RIT, DF_MES, K };
+
+  // ---------- 1. DEPARTAMENTO FÍSICO reativado: evolução rápida e efeito em campo ----------
+  const fx = p => p.fx || (p.fx = { vel: 0, for: 0, res: 0, rec: 0, n: 0 });
+  const NOME = { vel: 'velocidade', for: 'força física', res: 'resistência', rec: 'recuperação' };
+  function fisTick(dd) {
+    const me = uclub();
+    S.C.forEach(c => {
+      const l = dfL(c); if (!l || !on(c)) return; const e = c.eco.v84; const eu = me && c.id === me.id;
+      Object.keys(e.tr || {}).forEach(k => {
+        const p = S.P[+k], t = e.tr[k]; if (!p || p.rt || p.c !== c.id || !NOME[t]) { delete e.tr[k]; return; }
+        const f = fx(p); if ((f[t] || 0) >= 20) return;
+        const age = p.ag <= 23 ? 1.2 : p.ag >= 33 ? 0.6 : p.ag >= 30 ? 0.8 : 1;
+        f['_' + t] = (f['_' + t] || 0) + DF_RIT[l] * age * dd;
+        while (f['_' + t] >= 1 && (f[t] || 0) < 20) {
+          f['_' + t] -= 1; f[t] = (f[t] || 0) + 1; f.n = (f.n || 0) + 1;
+          if (f.n % 4 === 0 && (f.ovG || 0) < 6 && p.ov < 99) { p.ov++; f.ovG = (f.ovG || 0) + 1; if (p.po != null && p.po < p.ov) p.po = p.ov; try { p.v = valueOf(p); } catch (x) { } if (eu) news(`🏋️ ${p.n} subiu para força ${p.ov} com o trabalho de ${NOME[t]} no departamento físico.`); }
+          if (t === 'vel' && f.vel >= 14 && p.tr && !p.tr.includes(1) && p.p !== 'G') { p.tr.push(1); if (eu) news(`⚡ ${p.n} virou velocista depois do trabalho no departamento físico.`); }
+          if (eu && (f[t] === 10 || f[t] === 20)) news(`🏋️ ${p.n} chegou a ${f[t]}/20 em ${NOME[t]}.`);
+        }
+        if ((f[t] || 0) >= 20) f['_' + t] = 0;
+      });
+    });
+  }
+  // velocidade e força pesam na força efetiva em campo (até +10% com 20 + 20)
+  const _eo = effOv;
+  effOv = function (p, pos) {
+    const v = _eo.apply(this, arguments);
+    try { const f = p && p.fx; if (f && (f.vel || f.for)) return v * (1 + 0.0025 * ((f.vel || 0) + (f.for || 0))); } catch (e) { }
+    return v;
+  };
+  window.m184FxMul = p => { const f = p && p.fx; return f ? 1 + 0.0025 * ((f.vel || 0) + (f.for || 0)) : 1; };
+  // resistência: cansa bem menos (20 pontos = cerca de metade do desgaste no jogo)
+  const _st = stepMinute;
+  stepMinute = function (m, live) {
+    const ids = []; try { [m.H, m.A].forEach(sd => (sd.on || []).forEach(id => { const p = id != null && S.P[id]; if (p && p.fx && p.fx.res) ids.push([p, p.en]); })); } catch (e) { }
+    const r = _st.apply(this, arguments);
+    try { ids.forEach(([p, e0]) => { const d = e0 - p.en; if (d > 0) p.en = Math.min(100, p.en + d * Math.min(0.24, p.fx.res * 0.012)); }); } catch (e) { }
+    return r;
+  };
+
+  // ---------- 2. recuperação diária: físico (recuperação), médico e staff ----------
+  const _rc = recover;
+  recover = function (dd) {
+    const r = _rc.apply(this, arguments);
+    try {
+      dd = Math.max(0, +dd || 0); if (!dd) return r;
+      // recuperação do físico: energia e lesão (somado ao efeito antigo, 20 pontos = +10 de energia e lesão 2x mais curta)
+      S.P.forEach(p => { if (!p || p.rt || !p.fx || !p.fx.rec) return; if (p.en < 100) p.en = Math.min(100, p.en + p.fx.rec * 0.38 * dd); if (p.inj > 0) p.inj = Math.max(0, p.inj - p.fx.rec * 0.025 * dd); });
+      const me = uclub();
+      S.C.forEach(c => {
+        if (!on(c) || !c.pl) return;
+        const Lm = lvl(c, 'med'), Ls = lvl(c, 'staff');
+        if (Lm > 1) c.pl.forEach(id => { const p = S.P[id]; if (!p || p.rt) return; if (p.en < 100) p.en = Math.min(100, p.en + K.med.en * (Lm - 1) * dd); if (p.inj > 0) p.inj = Math.max(0, p.inj - 3.5 * dd * K.med.heal * (Lm - 1)); });
+        if (Ls > 1) c.pl.forEach(id => { const p = S.P[id]; if (!p || p.rt || p.loan || p.ag > K.staff.idade || p.ov >= (p.po || p.ov)) return;
+          if (rnd() < K.staff.dia * (Ls - 1) * dd) { p.ov++; try { p.v = valueOf(p); } catch (x) { } if (me && c.id === me.id && rnd() < 0.5) news(`👔 ${p.n} evoluiu com o trabalho do staff: força ${p.ov}.`); } });
+      });
+      fisTick(dd);
+    } catch (e) { console.warn('m184 recover', e); }
+    return r;
+  };
+
+  // ---------- 3. custo mensal do departamento físico (o dinheiro sai, o retorno aparece) ----------
+  if (typeof ecoMonthAll === 'function') {
+    const _m = ecoMonthAll;
+    ecoMonthAll = function () {
+      const b = S.ecoM; const r = _m.apply(this, arguments);
+      try { if (S.ecoM !== b) { const me = uclub(); S.C.forEach(c => { const l = dfL(c); if (!l || !c.eco) return; const v = DF_MES[l]; c.bud = Math.round((c.bud - v) * 100) / 100; if (me && c.id === me.id) { try { if (typeof window.fmPost === 'function') window.fmPost('Departamento físico', -v); } catch (x) { } } }); } } catch (e) { }
+      return r;
+    };
+  }
+
+  // ---------- 4. ESTÁDIO: mando de campo e renda ----------
+  const _hb = homeBoost;
+  homeBoost = function (m) {
+    const v = _hb.apply(this, arguments);
+    try { if (m && !m.neutral && !isNat(m.h)) { const c = S.C[m.h]; const L = lvl(c, 'est'); if (L > 1) return v * (1 + K.est.mando * (L - 1)); } } catch (e) { }
+    return v;
+  };
+  const _gm = ecoGateMul;
+  ecoGateMul = function (c) { const v = _gm.apply(this, arguments); try { const L = lvl(c, 'est'); if (L > 1) return v * (1 + K.est.renda * (L - 1)); } catch (e) { } return v; };
+
+  // ---------- 5. MARKETING: patrocínio e loja ----------
+  const _cm = ecoCom;
+  ecoCom = function (c) { const v = _cm.apply(this, arguments); try { const L = lvl(c, 'mkt'); if (L > 1) return v * (1 + K.mkt.com * (L - 1)); } catch (e) { } return v; };
+
+  // ---------- 6. BASE: garotos melhores e mais prontos ----------
+  const _gy = genYouth;
+  genYouth = function (c) {
+    const r = _gy.apply(this, arguments);
+    try { const L = lvl(c, 'base'); if (L > 1 && Array.isArray(r)) r.forEach(y => { if (!y) return; if (y.po != null) y.po = Math.min(95, y.po + K.base.po * (L - 1)); if (y.ov != null) y.ov = Math.min(y.po || 99, y.ov + K.base.ov * (L - 1)); try { if (y.id != null) y.v = valueOf(y); } catch (x) { } }); } catch (e) { }
+    return r;
+  };
+
+  // ---------- 7. TELA: efeito real de cada nível ----------
+  const EF = {
+    med: l => l > 1 ? `Lesões curam ${pct(K.med.heal * (l - 1))}% mais rápido · +${fmt(K.med.en * (l - 1))} de energia por dia · menos chance de voltar mais fraco` : 'Sem bônus de recuperação',
+    est: l => l > 1 ? `Mando de campo +${pct(K.est.mando * (l - 1))}% · renda +${pct((1 + K.est.renda * (l - 1)) * (1 + 0.05 * (l - 1)) - 1)}%` : 'Mando de campo e renda normais',
+    base: l => `${l <= 2 ? 4 : l <= 4 ? 5 : 6} garotos por ano · potencial ${(l - 2) * 2 + K.base.po * (l - 1) >= 0 ? '+' : '−'}${Math.abs((l - 2) * 2 + K.base.po * (l - 1))} · chegam ${Math.max(0, l - 3) + K.base.ov * (l - 1)} pontos mais fortes`,
+    staff: l => l > 1 ? `Jogadores até ${K.staff.idade} anos ganham ~${fmt(K.staff.dia * (l - 1) * 100)} pontos por temporada · jovens +${(l - 1) * 9}% no treino` : 'Evolução normal',
+    mkt: l => l > 1 ? `Patrocínio e loja +${pct((1 + K.mkt.com * (l - 1)) * (1 + 0.06 * (l - 1)) - 1)}%` : 'Patrocínio e loja sem bônus'
+  };
+  window.M184EF = EF;
+  const NOMES = { 'Médico': 'med', 'Estádio': 'est', 'Base': 'base', 'Staff': 'staff', 'Marketing': 'mkt' };
+  function reescreve(html) {
+    const c = uclub(); if (!c || !c.eco || !html) return html;
+    const t = document.createElement('template'); t.innerHTML = html;
+    t.content.querySelectorAll('.panel').forEach(pn => {
+      const h = pn.querySelector('h3'); if (!h) return; const nm = h.textContent.replace(/^[^A-Za-zÀ-ú]+/, '').trim(); const a = NOMES[nm]; if (!a) return;
+      const l = c.eco.lv[a] || 1;
+      pn.querySelectorAll('.facts > div').forEach(d => {
+        const s = d.querySelector('span'), b = d.querySelector('b'); if (!s || !b) return; const lab = s.textContent;
+        if (/^Efeito atual/.test(lab) && !/Parado/.test(b.textContent)) b.textContent = (a === 'est' ? `Estado ${Math.round(c.eco.cond)}% · ` : '') + EF[a](l);
+        else if (/^Próximo nível/.test(lab) && l < 5) b.textContent = `Nível ${l + 1}: ${EF[a](l + 1)}`;
+      });
+    });
+    // departamento físico: ritmo e efeito do nível atual
+    const l = dfL(c);
+    t.content.querySelectorAll('.panel').forEach(pn => {
+      const h = pn.querySelector('h3'); if (!h || !/Departamento físico/.test(h.textContent)) return; const p = pn.querySelector('p.small'); if (!p) return;
+      p.innerHTML = p.innerHTML.replace(/Treinos de velocidade e força gastam um pouco de energia\.?/, '');
+      const info = document.createElement('p'); info.className = 'small m184df'; info.style.cssText = 'margin:0 0 8px;color:#3ddc84';
+      info.textContent = l
+        ? `Nível ${l}: cada jogador em tratamento ganha cerca de ${fmt(DF_RIT[l] * 7)} pontos por semana (jovens até 23 anos, 20% a mais). Custo mensal ${money(DF_MES[l])}. Em campo: velocidade e força somam até +10% na força efetiva; resistência corta até metade do desgaste no jogo; recuperação dá até +10 de energia por dia e encurta a lesão pela metade.`
+        : `Monte o departamento para abrir vagas. No nível 1 o jogador ganha cerca de ${fmt(DF_RIT[1] * 7)} pontos por semana; no nível 5, cerca de ${fmt(DF_RIT[5] * 7)}.`;
+      p.after(info);
+    });
+    return t.innerHTML;
+  }
+  if (typeof window.ecoInvHtml === 'function') { const _ih = window.ecoInvHtml; window.ecoInvHtml = function () { const h = _ih.apply(this, arguments); try { return reescreve(h); } catch (e) { return h; } }; }
+  if (typeof window.v84DfHtml === 'function') { const _dh = window.v84DfHtml; window.v84DfHtml = function () { const h = _dh.apply(this, arguments); try { return reescreve(h); } catch (e) { return h; } }; }
+  if (typeof VIEWS !== 'undefined') VIEWS.inv = function () { return window.ecoInvHtml(); };
+})();
+
+
+/* m185_trocas.js  Substituições inteligentes (usuário e IA), tela nova de trocas com banco de reservas,
+ * "Terminar" com o interino no comando e marcação dos jogos que o técnico quer jogar ao vivo. */
+(function () {
+  'use strict';
+  if (window.M185) return;
+  const M = window.M185 = { log: [] };
+  const NOTA = v => String((Math.round(v * 10) / 10).toFixed(1)).replace('.', ',');
+  const sn = p => { try { return surname(p.n); } catch (e) { return p.n; } };
+  const sideKey = (m, sd) => sd === m.H ? 'h' : 'a';
+  const placar = (m, s) => s === 'h' ? [m.hg, m.ag] : [m.ag, m.hg];
+  const fit = (p, sd, i) => { try { return typeof v51SlotFit === 'function' ? v51SlotFit(p, sd.form, i) : 1; } catch (e) { return 1; } };
+  const slotPos = (sd, i) => { const f = FORMS[sd.form] || FORMS['4-4-2']; return f[i] ? f[i][0] : 'M'; };
+  const nota = (m, sd, id) => { try { return m.min > 0 && typeof liveRat === 'function' ? liveRat(m, sd, id) : 6.5; } catch (e) { return 6.5; } };
+
+  // ---------- 1. MOTOR DE SUGESTÃO (usuário, IA e interino) ----------
+  function sugere(m, sd, n, cfg) {
+    cfg = cfg || {};
+    const s = sideKey(m, sd), [gf, ga] = placar(m, s), lead = gf - ga, min = m.min || 0, rem = Math.max(0, 90 - min);
+    const left = (S.set.subs || 5) - (sd.subs || 0); if (left <= 0) return [];
+    const bench = (sd.bench || []).map(id => S.P[id]).filter(p => p && !(p.inj > 0) && !(p.sus > 0));
+    if (!bench.length) return [];
+    const firme = sd.x && sd.x.div === 'firme';
+    const forte = (() => { try { const op = s === 'h' ? m.A : m.H; const a = onField(sd), b = onField(op); const av = l => l.reduce((t, p) => t + p.ov, 0) / Math.max(1, l.length); return av(a) - av(b); } catch (e) { return 0; } })();
+    const cand = [];
+    sd.on.forEach((id, i) => {
+      if (id == null) return; const p = S.P[id]; if (!p) return;
+      if (i === 0 && !(p.inj > 0)) return;
+      const entrou = (m.ev || []).some(e => e.t === 'sub' && e.pid === id && e.s === s);
+      if (entrou && !(p.inj > 0)) return;
+      let need = 0; const why = []; const tipos = [];
+      if (p.inj > 0) { need += 300; why.push('machucado'); tipos.push('Lesão'); }
+      const en = p.en, proj = en - rem * 0.3;
+      if (en < 68 || proj < 52) { need += Math.max(0, 70 - en) * 1.0 + Math.max(0, 55 - proj) * 0.5; why.push(`energia ${Math.round(en)}%`); tipos.push('Fôlego'); }
+      if (sd.yel && sd.yel[id]) { let b = (p.p === 'D' || p.p === 'M') ? 16 : 10; if (min >= 80) b *= 0.6; if (firme) b *= 1.3; need += b; why.push('amarelado'); tipos.push('Segurança'); }
+      const r = nota(m, sd, id);
+      if (min >= 25 && r < 6.2) { need += (6.4 - r) * 14; why.push(`nota ${NOTA(r)}`); tipos.push('Rendimento'); }
+      const sp = slotPos(sd, i);
+      if (lead < 0 && min >= 55 && (sp === 'A' || sp === 'M') && (r < 6.6 || en < 78)) { need += 6 + (min >= 70 ? 6 : 0); tipos.unshift('Buscar o resultado'); }
+      if (lead > 0 && min >= 70 && sp === 'A' && en < 75) { need += 5; tipos.unshift('Segurar o resultado'); }
+      if (lead >= 2 && min >= 62 && p.ov >= 75 && en < 82) { need += 7; why.push('poupar para o próximo jogo'); tipos.push('Poupar'); }
+      if (need > 0) cand.push({ id, i, p, need, why, tipos, r });
+    });
+    cand.sort((a, b) => b.need - a.need);
+    const used = new Set(), out = [];
+    const valor = (p, i, natural) => {
+      const sp = slotPos(sd, i); if (sp === 'G') return p.p === 'G' ? p.ov : -1; if (p.p === 'G') return -1;
+      let v = p.ov * (0.78 + 0.22 * p.en / 100) * fit(p, sd, i);
+      if (natural) { if (min >= 25) v *= 1 + Math.max(-0.12, Math.min(0.1, (natural.r - 6.5) * 0.04)); if (sd.yel && sd.yel[p.id]) v *= 0.95; }
+      else { if (lead < 0 && min >= 60 && p.p === 'A' && sp !== 'D') v *= 1.05; if (lead > 0 && min >= 70 && (p.p === 'D' || p.p === 'M') && sp !== 'A') v *= 1.03; try { if (p.fx && typeof m184FxMul === 'function') v *= m184FxMul(p); } catch (e) { } }
+      return v;
+    };
+    for (const c of cand) {
+      if (out.length >= n) break;
+      if (left === 1 && min < 70 && c.need < 25 && !(c.p.inj > 0) && !cfg.forcar) continue; // guarda a última troca para lesão
+      const vo = valor(c.p, c.i, c);
+      const opts = bench.filter(p => !used.has(p.id)).map(p => [p, valor(p, c.i)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+      if (!opts.length) continue;
+      const [pin, vi] = opts[0]; const gain = vo > 0 ? vi / vo - 1 : 1;
+      const ok = c.p.inj > 0 || (c.need >= 12 && gain >= -0.02) || (c.need >= 6 && gain >= 0.04) || (cfg.forcar && gain >= 0);
+      if (!ok) continue;
+      used.add(pin.id);
+      const ordem = ['Lesão', 'Segurança', 'Buscar o resultado', 'Segurar o resultado', 'Fôlego', 'Rendimento', 'Poupar'];
+      const tipo = ordem.find(t => c.tipos.includes(t)) || 'Ajuste';
+      const g = Math.round(gain * 100);
+      const ganho = g > 0 ? `+${g}% na posição` : g < 0 ? `${g}% na posição` : 'mesmo nível';
+      const fr = { 'Lesão': `${sn(c.p)} se machucou.`, 'Segurança': `${sn(c.p)} tem amarelo e pode deixar o time com dez.`, 'Buscar o resultado': `Perdendo aos ${min}'. ${sn(pin)} entra com mais fôlego para buscar o gol.`,
+        'Segurar o resultado': `Vencendo aos ${min}'. ${sn(pin)} ${pin.p === 'A' ? 'entra inteiro para prender a bola na frente' : 'fecha o setor e segura o resultado'}.`, 'Fôlego': `${sn(c.p)} está com ${Math.round(c.p.en)}% de energia e não aguenta até o fim.`,
+        'Rendimento': `${sn(c.p)} está mal no jogo (nota ${NOTA(c.r)}).`, 'Poupar': `Jogo decidido. Vale poupar ${sn(c.p)} para a próxima partida.`, 'Ajuste': 'Ajuste de posição.' }[tipo];
+      const enc = pin.p !== slotPos(sd, c.i) ? ` ${sn(pin)} vem de outro setor.` : '';
+      const why = c.why.slice(); why.push(`${sn(pin)} ${pin.ov}, ${Math.round(pin.en)}%`);
+      out.push({ out: c.id, slot: c.i, in: pin.id, why, tipo, ganho, gain, need: c.need, txt: fr + enc });
+    }
+    return out;
+  }
+  M.sugere = sugere;
+  if (typeof subSuggest === 'function') subSuggest = function (m, sd, n) { try { return sugere(m, sd, n); } catch (e) { console.warn('m185 sugere', e); return []; } };
+
+  // ---------- 2. IA e interino aplicam as sugestões ----------
+  const logx = (m, s, t, c) => { (m.m185log = m.m185log || []).push({ min: m.min, s, t, c: c || t }); };
+  const _ai = aiSub;
+  aiSub = function (m, s) {
+    try {
+      const sd = sideOf(m, s); if (!sd || sd.subs >= S.set.subs) return;
+      if (sd.user && m.semTroca) return;
+      const last = (sd.m185t == null ? -99 : sd.m185t); if (m.min - last < 6) return;
+      const [gf, ga] = placar(m, s), lead = gf - ga;
+      const teto = m.min < 60 ? 2 : m.min < 70 ? 3 : S.set.subs; // ritmo de técnico de verdade: no máximo 2 trocas antes dos 60'
+      const n = Math.min(S.set.subs - sd.subs, teto - sd.subs, m.min >= 75 ? 1 : 2); if (n <= 0) return;
+      const L = sugere(m, sd, n); let feitos = 0;
+      L.forEach(q => { if (sd.on[q.slot] === q.out && sd.bench.includes(q.in)) { if (doSub(m, s, q.out, q.in, q.slot) !== false) { feitos++; if (sd.user) logx(m, s, `Troca: sai ${S.P[q.out].n}, entra ${S.P[q.in].n}. ${q.txt}`, `🔁 ${sn(S.P[q.out])} → ${sn(S.P[q.in])} · ${q.tipo.toLowerCase()}`); } } });
+      if (feitos) { sd.m185t = m.min; return; }
+      if (!sd.user && lead >= 2) return _ai.apply(this, arguments); // jogo decidido: minutos para a joia prometida
+    } catch (e) { console.warn('m185 aiSub', e); }
+  };
+  // técnico da IA (e o interino) não tira quem acabou de entrar, salvo lesão: vale para todos os sistemas de troca da IA
+  const _ds = doSub;
+  doSub = function (m, s, outId, inId) {
+    try {
+      const sd = sideOf(m, s), p = S.P[outId];
+      if (sd && p && !(p.inj > 0) && (!sd.user || m.interino || m.semTroca) && !(typeof LIVE !== 'undefined' && LIVE.m === m && LIVE.on && !LIVE.finished && sd.user && !m.interino && !m.semTroca)) {
+        if ((m.ev || []).some(e => e.t === 'sub' && e.pid === outId && e.s === s)) return false;
+        if (sd.user && m.semTroca) return false;
+      }
+    } catch (e) { }
+    return _ds.apply(this, arguments);
+  };
+  const PLAN_FALA = { pressao: 'Pressão total! Todo mundo para cima!', equi: 'Calma, equilíbrio. O gol vai sair.', posse: 'Toca a bola e cansa o adversário.', fechar: 'Fecha o time! Ninguém passa!', contra: 'Espera e sai rápido no contra-ataque.' };
+  function interinoFala(m, s) {
+    const sd = sideOf(m, s), [gf, ga] = placar(m, s), lead = gf - ga, min = m.min;
+    const can = onField(sd).filter(p => p.en < 65).length;
+    let forte = 0; try { const op = s === 'h' ? m.A : m.H; const av = l => l.reduce((t, p) => t + p.ov, 0) / Math.max(1, l.length); forte = av(onField(sd)) - av(onField(op)); } catch (e) { }
+    let k;
+    if (lead < 0) k = min >= 60 || lead <= -2 ? 'pressao' : forte < -3 ? 'contra' : 'equi';
+    else if (lead === 0) k = min >= 70 ? (forte >= 0 ? 'pressao' : 'equi') : forte < -4 ? 'contra' : 'equi';
+    else if (lead === 1) k = min >= 70 ? 'fechar' : 'equi';
+    else k = 'posse';
+    if (can >= 3 && k !== 'pressao' && k !== 'fechar') k = 'posse';
+    const P = (typeof PLANS !== 'undefined' ? PLANS : []).find(p => p[0] === k); if (!P) return;
+    if (sd.plan === k) return;
+    const v = P[3]; sd.ment = v.ment; sd.hold = v.hold; sd.ins = Object.assign(sd.ins || {}, { d: v.d, m: v.m, a: v.a }); sd.x = Object.assign(sd.x || {}, { rit: v.rit, div: v.div, tmp: v.tmp }); sd.plan = k;
+    logx(m, s, `Interino conversa com o time (${P[2].toLowerCase()}): "${PLAN_FALA[k]}"`, `🗣 ${P[2]}`);
+  }
+  M.interinoFala = interinoFala;
+  const _st = stepMinute;
+  stepMinute = function (m, live) {
+    let keep = null;
+    try { if (m && m.semTroca && m.user && !live) { const sd = sideOf(m, m.user); keep = { ment: sd.ment, hold: sd.hold, ins: Object.assign({}, sd.ins || {}), x: Object.assign({}, sd.x || {}) }; } } catch (e) { }
+    const r = _st.apply(this, arguments);
+    try {
+      if (keep) { const sd = sideOf(m, m.user); sd.ment = keep.ment; sd.hold = keep.hold; sd.ins = keep.ins; sd.x = keep.x; }
+      if (m && !m.done) [['h', m.H], ['a', m.A]].forEach(([s, sd]) => {
+        if (sd.user && live) return;
+        if (sd.user && m.interino && [1, 46, 60, 72, 82].includes(m.min) && !(m.m185f && m.m185f[m.min])) { (m.m185f = m.m185f || {})[m.min] = 1; interinoFala(m, s); }
+        if ([46, 55, 65, 75, 84].includes(m.min)) aiSub(m, s);
+      });
+    } catch (e) { console.warn('m185 step', e); }
+    return r;
+  };
+
+  // ---------- 3. TERMINAR: interino assume ou terminar sem mexer ----------
+  const _sk = skipMatch;
+  M.skipOrig = _sk;
+  skipMatch = function () {
+    const L = LIVE, m = L && L.m;
+    if (!m || L.finished || L.shoot || !m.user || m.m185ok) return _sk.apply(this, arguments);
+    const [gf, ga] = placar(m, m.user), sd = sideOf(m, m.user);
+    L.modal = true; M.termAberto = 1;
+    modal(`<div class="m185term"><h3>⏩ Terminar a partida</h3><p class="small">${esc(T(m.h).n)} ${m.hg} x ${m.ag} ${esc(T(m.a).n)} · ${m.min}' · ${sd.subs}/${S.set.subs} trocas feitas</p>
+      <label class="m185op on"><input type="radio" name="m185t" value="i" checked onchange="m185TermSel(this)"> <b>Interino assume</b><span>Ele fala com o time nos momentos-chave e faz as trocas que faltam, lendo placar, energia, cartões e notas.</span></label>
+      <label class="m185op"><input type="radio" name="m185t" value="s" onchange="m185TermSel(this)"> <b>Terminar sem mexer</b><span>Só troca quem se machucar. O plano de jogo atual fica até o fim.</span></label>
+      <div class="mbtns"><button onclick="m185TermVoltar()">Voltar ao jogo</button><button class="primary" onclick="m185TermOk()">Terminar</button></div></div>`, true);
+  };
+  window.m185TermSel = el => { document.querySelectorAll('.m185op').forEach(x => x.classList.toggle('on', x.contains(el))); };
+  window.m185TermVoltar = () => { M.termAberto = 0; closeModal(); LIVE.modal = false; };
+  window.m185TermOk = () => { const L = LIVE, m = L.m; const v = (document.querySelector('input[name=m185t]:checked') || {}).value || 'i'; m.m185ok = 1; if (v === 's') m.semTroca = 1; else m.interino = 1; M.termAberto = 0; L.modal = false; _sk(); };
+
+  // ---------- 4. JOGOS AO VIVO x INTERINO (marcação no calendário) ----------
+  const ST = () => (S.m185 = S.m185 || { off: {}, semPerg: 0 });
+  const chave = (h, a, c) => `${S.season}|${c}|${h}|${a}`;
+  M.chave = chave;
+  function lista(max) {
+    const u = userTeamKeys(); const out = []; if (!u.length) return out;
+    for (let i = S.di; i < S.days.length && out.length < (max || 12); i++) {
+      const d = S.days[i];
+      for (const e of S.cal.filter(x => x.d === d)) {
+        const comp = getComp(e.c); if (!comp || comp.done) continue; const st = comp.stages[e.s]; if (!st) continue;
+        if (st.t === 'rr') { for (const g of st.groups) { const fx = (g.rounds[e.r] || []).find(f => f.hg == null && (u.includes(f.h) || u.includes(f.a))); if (fx) out.push({ i, d, h: fx.h, a: fx.a, c: comp.id, comp, ko: false }); } }
+        else if (st.ties) { const t = st.ties.find(t => t.w == null && (u.includes(t.a) || u.includes(t.b))); if (t && e.r < st.legs) { const h = e.r === 0 ? t.a : t.b, a = e.r === 0 ? t.b : t.a; out.push({ i, d, h, a, c: comp.id, comp, ko: true, st }); } }
+      }
+    }
+    out.forEach(f => { f.key = chave(f.h, f.a, f.c); try { f.cla = typeof rivalLevel === 'function' && !isNat(f.h) && !isNat(f.a) && rivalLevel(f.h, f.a) > 0; } catch (e) { f.cla = false; } f.copa = f.comp.kind !== 'league'; });
+    return out.slice(0, max || 12);
+  }
+  M.lista = lista;
+  const aoVivo = key => !ST().off[key];
+  M.auto = m => !!(m && m.user && !aoVivo(chave(m.h, m.a, m.c)));
+  window.m185Marca = (key, on) => { const s = ST(); if (on) delete s.off[key]; else s.off[key] = 1; try { render(); } catch (e) { } };
+  window.m185Rapido = k => { const s = ST(); lista(40).forEach(f => { const on = k === 'todos' ? true : k === 'nenhum' ? false : k === 'cla' ? f.cla : k === 'ko' ? f.ko : k === 'copa' ? f.copa : !s.off[f.key]; if (on) delete s.off[f.key]; else s.off[f.key] = 1; }); try { render(); } catch (e) { } };
+  window.m185SemPerg = v => { ST().semPerg = v ? 1 : 0; };
+  const dataJ = d => { try { if (d >= 100) return 'Fase final'; const base = new Date(START_YEAR + S.season - 1, 7, 9); base.setDate(base.getDate() + Math.round(d * 3.4)); return base.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', ''); } catch (e) { return ''; } };
+  function painel() {
+    const L = lista(8); if (!L.length) return '';
+    const dt = f => { try { return typeof dayLabel === 'function' ? dayLabel(f.d) : (typeof fmtDay === 'function' ? fmtDay(f.d) : `Dia ${f.i - S.di === 0 ? 'de hoje' : '+' + (f.i - S.di)}`); } catch (e) { return ''; } };
+    const rows = L.map(f => { const on = aoVivo(f.key); const tg = f.cla ? '<span class="m185tg">Clássico</span>' : f.ko ? `<span class="m185tg">${esc(f.st && f.st.name || 'Mata-mata')}</span>` : '';
+      return `<tr><td><input type="checkbox" ${on ? 'checked' : ''} onchange="m185Marca('${f.key}', this.checked)"></td><td class="small">${f.i === S.di ? 'Hoje' : dataJ(f.d)}</td><td><span class="m185cp">${esc(f.comp.short || f.comp.name)}</span></td><td class="l"><b>${esc(tn(f.h))} x ${esc(tn(f.a))}</b> ${tg}</td><td class="${on ? 'm185ok' : 'm185in'}">${on ? '🎮 Ao vivo' : '🧑‍💼 Interino'}</td></tr>`; }).join('');
+    return `<div class="panel m185pn"><h3 style="margin:0 0 4px">🎮 Jogos que você comanda ao vivo</h3><p class="small" style="margin:0 0 8px">Marcado: você comanda a partida inteira. Desmarcado: você escala, o interino conversa com o time e faz as trocas, e o resultado sai na hora.</p>
+      <div class="m185rap"><span class="small">Marcar rápido:</span><button onclick="m185Rapido('cla')">Clássicos</button><button onclick="m185Rapido('ko')">Mata-mata</button><button onclick="m185Rapido('copa')">Copas</button><button onclick="m185Rapido('todos')">Todos</button><button onclick="m185Rapido('nenhum')">Nenhum</button></div>
+      <table class="tbl m185tb">${rows}</table><label class="small" style="display:block;margin-top:6px"><input type="checkbox" ${ST().semPerg ? 'checked' : ''} onchange="m185SemPerg(this.checked)"> Jogos com o interino começam direto, sem confirmação</label></div>`;
+  }
+  M.painel = painel;
+  if (typeof VIEWS !== 'undefined' && typeof VIEWS.fixtures === 'function') { const _vf = VIEWS.fixtures; VIEWS.fixtures = function () { const h = _vf.apply(this, arguments); try { return painel() + h; } catch (e) { return h; } }; }
+  // dia de jogo desmarcado: confirma a escalação e simula com o interino
+  const _pn = playNext;
+  playNext = async function () {
+    try {
+      if (!UI.busy) {
+        const f = lista(1)[0];
+        if (f && f.i === S.di && !aoVivo(f.key) && !ST().semPerg && ST().conf !== f.key) {
+          modal(`<h3>🧑‍💼 Jogo com o interino</h3><p class="big">${esc(tn(f.h))} x ${esc(tn(f.a))}</p><p>Este jogo está desmarcado no calendário. Sua escalação atual vai a campo; o interino conversa com o time e faz as trocas. O resultado sai na hora.</p>
+            <div class="mbtns"><button onclick="closeModal();go('lineup')">Ajustar escalação</button><button onclick="m185Ja('${f.key}',1)">Jogar ao vivo desta vez</button><button class="primary" onclick="m185Ja('${f.key}',0)">Jogar com o interino</button></div>`);
+          return;
+        }
+      }
+    } catch (e) { console.warn('m185 playNext', e); }
+    return _pn.apply(this, arguments);
+  };
+  window.m185Ja = (key, vivo) => { const s = ST(); if (vivo) delete s.off[key]; s.conf = key; closeModal(); playNext(); };
+  const _lm = liveMatch;
+  liveMatch = function (day) {
+    const p = _lm.apply(this, arguments);
+    try { const m = day && day.um; if (m && M.auto(m)) { m.m185ok = 1; m.interino = 1; m.m185auto = 1; setTimeout(() => { try { if (LIVE.on && LIVE.m === m && !LIVE.finished) _sk(); } catch (e) { console.warn(e); } }, 60); } } catch (e) { }
+    return p;
+  };
+  const _fl = finishLive;
+  function poeRes(m, n) {
+    try {
+      if (!m || !(m.interino || m.semTroca) || document.querySelector('#modal .m185res')) return;
+      const cards = document.querySelectorAll('#modal .jn-card'), alvo = cards.length ? cards[cards.length - 1] : document.querySelector('#modal .mbtns');
+      if (!alvo) { if (n < 10) setTimeout(() => poeRes(m, n + 1), 150); return; }
+      const lg = (m.m185log || []).filter(x => x.s === m.user);
+      const d = document.createElement('div'); d.className = 'm185res' + (cards.length ? ' jn-card' : '');
+      d.innerHTML = `<h4>${m.interino ? '🧑‍💼 O interino no comando' : 'Sem mexer até o fim'}</h4>${lg.length ? lg.map(x => `<div class="small" title="${esc(x.t)}">${dmin(m, x.min)} ${esc(x.c || x.t)}</div>`).join('') : '<div class="small">Nenhuma troca ou mudança de plano foi necessária.</div>'}`;
+      if (cards.length) alvo.after(d); else alvo.parentNode.insertBefore(d, alvo);
+    } catch (e) { }
+  }
+  finishLive = function () {
+    const r = _fl.apply(this, arguments);
+    const m = LIVE.m; poeRes(m, 0); setTimeout(() => poeRes(m, 1), 200);
+    return r;
+  };
+  const _cm = closeModal;
+  closeModal = function () { const r = _cm.apply(this, arguments); try { if (M.termAberto) { M.termAberto = 0; LIVE.modal = false; } } catch (e) { } return r; };
+
+  // ---------- 5. TELA DE SUBSTITUIÇÕES: campo deitado, banco de reservas e auxiliar ----------
+  const css = document.createElement('style'); css.id = 'm185-css';
+  css.textContent = `
+.sboard2.m185{grid-template-columns:minmax(0,1fr) 330px}
+.m185l{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.m185l .spitch2{flex:1 1 auto;min-height:260px;height:auto;background:repeating-linear-gradient(90deg,#2f8a3a 0 9%,#2a7f35 9% 18%)}
+.m185l .spitch2:before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:2px solid rgba(255,255,255,.45)}
+.m185 .sball .m181tr{display:none}
+.m185l .spitch2 .sball.fld{transform:translate(-50%,-50%) scale(.84)}.m185 .sball.fld .nm{font-size:12px;margin-top:4px}
+.m185 .m185en{margin-left:4px;font-weight:800}
+.m185 .sball.m185out .bl{box-shadow:0 0 0 5px rgba(255,92,92,.55),0 3px 8px rgba(0,0,0,.45)}
+.m185 .m185sai{position:absolute;left:-2px;top:14px;font-size:10px;font-weight:800;background:#ff5c5c;color:#fff;border-radius:5px;padding:0 5px;white-space:nowrap;z-index:3}
+.m185dug{position:relative;flex:0 0 auto;padding:18px 12px 8px;border-radius:70px 70px 12px 12px;background:linear-gradient(180deg,rgba(170,210,255,.26),rgba(120,160,210,.08) 38%,#172331 39%,#111a25);border:2px solid rgba(190,220,255,.42);box-shadow:inset 0 10px 18px rgba(255,255,255,.1)}
+.m185dug .m185tt{position:absolute;left:50%;top:-12px;transform:translateX(-50%);background:#0e1620;border:1px solid #2a3d55;padding:1px 12px;border-radius:9px;font-size:12px;font-weight:700;color:#cfe0f0;white-space:nowrap}
+.m185dug .sbench2{display:flex;flex-wrap:nowrap;gap:2px;justify-content:space-between;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+.m185dug .sbench2 .schip.sball{flex:1 1 0;min-width:70px;width:auto;position:relative}
+.m185dug .sbench2 .schip.sball .bl{width:38px;height:38px;font-size:14px;z-index:2;margin-top:4px}
+.m185dug .m185seat{display:block;align-self:stretch;height:22px;margin:-12px 8px 0;border-radius:10px 10px 4px 4px;background:linear-gradient(var(--seat,#2f6fd6),rgba(0,0,0,.5));box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 4px 0 rgba(0,0,0,.5);pointer-events:none;position:relative;z-index:1}
+.m185dug .sbench2 .schip.sball{display:flex;flex-direction:column;align-items:center}
+.m185dug .sbench2 .schip.sball .nm{order:3;margin-top:5px;max-width:100%}
+.m185dug .sbench2 .schip.m185in .bl{box-shadow:0 0 0 5px rgba(61,220,132,.5),0 3px 8px rgba(0,0,0,.45)}
+.m185dug .m185fl{height:7px;margin:8px -4px 0;border-radius:4px;background:#0a1118}
+.m185 .m185aux h4{display:flex;justify-content:space-between}
+.m185 .m185ctx{font-size:12px;color:#8fa2bb;margin:-2px 0 8px}
+.m185 .m185cd{padding:8px 0;border-top:1px solid #22344a}
+.m185 .m185cd:first-of-type{border-top:0}
+.m185 .m185cd .t{font-weight:700;font-size:13px}.m185 .m185cd .g{color:#3ddc84;font-weight:700;font-size:12px}
+.m185 .m185cd .tr{margin:3px 0;font-size:13.5px}.m185 .m185cd .tx{font-size:12px;color:#9fb2c6;line-height:1.35}
+.m185 .m185cd button{margin-top:5px;padding:4px 12px}
+.m185term .m185op{display:grid;grid-template-columns:22px 1fr;column-gap:6px;align-items:start;padding:10px 12px;border:1px solid #2a3d55;border-radius:10px;margin:8px 0;cursor:pointer}
+.m185term .m185op.on{border-color:#3ddc84;background:rgba(61,220,132,.08)}
+.m185term .m185op input{margin:3px 0 0;grid-row:1/3}.m185term .m185op span{grid-column:2;font-size:12.5px;color:#9fb2c6}
+.m185res{max-height:170px;overflow-y:auto;margin:10px 0;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.m185res h4{margin:0 0 4px}
+.m185pn{margin-bottom:12px}.m185rap{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.m185tb{width:auto;min-width:min(100%,760px)}.m185tb td{padding:4px 10px;white-space:nowrap}.m185tb input{width:17px;height:17px}.m185tg{font-size:11px;color:#ffb020;margin-left:4px}.m185cp{font-size:11px;padding:1px 7px;border-radius:9px;background:#22344a;color:#9fb6cc}
+.m185ok{color:#3ddc84;font-size:12px}.m185in{color:#8fa2bb;font-size:12px}`;
+  document.head.appendChild(css);
+  const COR = ['#3ddc84', '#ffb020', '#5aa9ff'];
+  const ecol = e => e >= 80 ? '#3ddc84' : e >= 62 ? '#ffd23f' : '#ff5d5d';
+  const _sb = subBoard;
+  subBoard = function () {
+    const h = _sb.apply(this, arguments);
+    try {
+      const L = LIVE, m = L.m; if (!m || !m.user) return h; const s = m.user, sd = sideOf(m, s), pre = m.min === 0;
+      const t = document.createElement('template'); t.innerHTML = h;
+      const board = t.content.querySelector('.sboard2'), pitch = t.content.querySelector('.spitch2'), bench = t.content.querySelector('.sbench2'); if (!board || !pitch || !bench) return h;
+      const Q = (typeof SUBQ !== 'undefined' && SUBQ) || [];
+      const outs = new Set(Q.map(q => q.out)), ins = new Set(Q.map(q => q.in));
+      // campo deitado: o gol do seu time à esquerda
+      pitch.querySelectorAll('.schip.fld').forEach(ch => {
+        const lf = parseFloat(ch.style.left), tp = parseFloat(ch.style.top); if (!isNaN(lf) && !isNaN(tp)) { ch.style.left = (100 - tp).toFixed(1) + '%'; ch.style.top = (8 + (lf - 7) / 86 * 84).toFixed(1) + '%'; }
+        const p = S.P[+ch.dataset.id]; if (!p) return; const nm = ch.querySelector('.nm');
+        if (nm && !nm.querySelector('.m185en') && !/\d%/.test(nm.textContent)) { const e = document.createElement('span'); e.className = 'm185en'; e.style.color = ecol(p.en); e.textContent = Math.round(p.en) + '%'; nm.appendChild(e); }
+        if (outs.has(p.id)) { ch.classList.add('m185out'); const b = document.createElement('span'); b.className = 'm185sai'; b.textContent = '⬇ sair'; ch.appendChild(b); }
+      });
+      bench.querySelectorAll('.schip').forEach(ch => { if (ins.has(+ch.dataset.id)) ch.classList.add('m185in'); const bl = ch.querySelector('.bl'); if (bl && !ch.querySelector('.m185seat')) { const st = document.createElement('span'); st.className = 'm185seat'; bl.after(st); } });
+      const kc = (L.kc && L.kc[s]) || ['#2f6fd6', '#fff'];
+      const club = T(sd.k);
+      const left = t.content.ownerDocument.createElement('div'); left.className = 'm185l';
+      const lum = c => { const x = String(c || '').replace('#', ''); if (x.length < 6) return 0.5; const v = [0, 2, 4].map(i => parseInt(x.substr(i, 2), 16) / 255); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      const seat = [kc[0], kc[1]].find(c => { const l = lum(c); return l > 0.12 && l < 0.85; }) || '#2f6fd6';
+      const dug = document.createElement('div'); dug.className = 'm185dug'; dug.style.setProperty('--seat', seat);
+      dug.innerHTML = `<div class="m185tt">🪑 Banco de reservas · ${esc(club ? club.n : '')}</div>`;
+      pitch.parentNode.insertBefore(left, pitch); left.appendChild(pitch); left.appendChild(dug); dug.appendChild(bench); const fl = document.createElement('div'); fl.className = 'm185fl'; dug.appendChild(fl);
+      const oldBox = bench.closest ? null : null; // o banco saiu da coluna lateral
+      const dica = document.createElement('div'); dica.className = 'm185ctx'; dica.style.margin = '6px 2px 0'; dica.textContent = 'Arraste do banco para o campo ou toque em Aplicar.';
+      const side = t.content.querySelector('.sside');
+      if (side) {
+        side.querySelectorAll('.sbox').forEach(bx => { if (!bx.querySelector('.sbench2') && !bx.contains(dug)) { const h4 = bx.querySelector('h4'); if (h4 && /Banco/.test(h4.textContent)) bx.remove(); } });
+        side.querySelectorAll('.sbox').forEach(bx => { if (!bx.querySelector('*')) bx.remove(); });
+        const [gf, ga] = placar(m, s), lf = S.set.subs - sd.subs;
+        const yel = onField(sd).filter(p => sd.yel && sd.yel[p.id]).length, can = onField(sd).filter(p => p.en < 65).length;
+        const ctx = pre ? 'Antes do jogo: arraste para montar o time. As sugestões aparecem com a bola rolando.'
+          : `${club ? club.n + ' ' : 'Placar '}${gf} x ${ga} ${(() => { const o = T(s === 'h' ? m.a : m.h); return o ? o.n : ''; })()}. ${can ? can + ' abaixo de 65% de energia' : 'Time inteiro com fôlego'}${yel ? `, ${yel} amarelado${yel > 1 ? 's' : ''}` : ''}. ${lf} troca${lf === 1 ? '' : 's'} restante${lf === 1 ? '' : 's'}.`;
+        const cards = pre ? '' : lf <= 0 ? '<p class="small">Você já fez todas as substituições.</p>' : Q.length ? Q.map((q, k) => { const o = S.P[q.out], n = S.P[q.in];
+          return `<div class="m185cd"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t" style="color:${COR[k % 3]}">${esc(q.tipo || 'Troca')}</span><span class="g">${esc(q.ganho || '')}</span></div>
+            <div class="tr"><span style="color:#ff6b6b">▼</span> ${esc(sn(o))} <span style="color:${ecol(o.en)};font-size:12px">${Math.round(o.en)}%</span> → <span style="color:#3ddc84">▲</span> <b>${esc(sn(n))}</b> <span class="small">${n.ov}</span></div>
+            <div class="tx">${esc(q.txt || '')}</div><button class="primary" onclick="subSug(${k})">Aplicar</button></div>`; }).join('') : '<p class="small">Time bem. Nenhuma troca necessária agora.</p>';
+        const aux = document.createElement('div'); aux.className = 'sbox m185aux'; aux.innerHTML = `<h4><span>🧑‍💼 Auxiliar · ${pre ? 'pré-jogo' : dmin(m, m.min)}</span></h4><div class="m185ctx">${esc(ctx)}</div>${cards}`;
+        side.querySelectorAll('.sbox').forEach(bx => { const h4 = bx.querySelector('h4'); if (h4 && /Auxiliar/.test(h4.textContent) && bx !== aux) bx.remove(); });
+        side.insertBefore(aux, side.firstChild); aux.appendChild(dica);
+      }
+      t.content.querySelectorAll('.sside p.small').forEach(pp => { if (/^Arraste/.test(pp.textContent.trim())) pp.remove(); });
+      board.classList.add('m185');
+      return t.innerHTML;
+    } catch (e) { console.warn('m185 quadro', e); return h; }
+  };
+})();
+
+/* m185 regra global de botões (Renan): se os botões cabem numa linha, ficam na mesma linha.
+ * O modal() padrão acrescentava uma linha só com "Fechar" abaixo dos botões da própria tela. Agora o "Fechar"
+ * entra na mesma linha dos outros botões; se a tela já tem um botão de saída, ele não é duplicado. */
+(function () {
+  'use strict';
+  if (window.M185_BTN) return; window.M185_BTN = 1;
+  const SAIDA = /^(Fechar|Voltar|Voltar ao jogo|Cancelar)$/i;
+  function junta(box) {
+    try {
+      if (!box) return; const rows = [...box.querySelectorAll('.mbtns')]; if (rows.length < 2) return;
+      const ult = rows[rows.length - 1]; const bts = [...ult.children]; if (!bts.length || ult.children.length !== 1 || !/^Fechar$/i.test(bts[0].textContent.trim())) return;
+      const alvo = rows[rows.length - 2];
+      const jaTem = [...alvo.querySelectorAll('button')].some(b => SAIDA.test(b.textContent.trim()));
+      if (!jaTem) alvo.insertBefore(bts[0], alvo.firstChild);
+      ult.remove();
+    } catch (e) { }
+  }
+  window.m185JuntaBotoes = junta;
+  const _md = modal;
+  modal = function () { const r = _md.apply(this, arguments); try { junta(document.querySelector('#modal .mbox')); } catch (e) { } return r; };
+})();
+
 </script></body></html>

@@ -45778,4 +45778,39 @@ tr.o167-oc{visibility:collapse}
   }
 })();
 
+
+/* m182_abc.js  ABC em jogos salvos antigos.
+ * Um jogo salvo criado antes do ABC entrar na base não tem o clube. Ao carregar, o ABC entra na Série D
+ * no lugar do clube brasileiro que saiu da base (o que ocupava a vaga dele) ou, se não houver, do clube de menor
+ * reputação da Série D que não seja o seu. O ABC assume a vaga e a campanha desse clube na temporada atual,
+ * com o elenco real da base; os jogadores do clube que saiu ficam livres no mercado. */
+(function () {
+  'use strict';
+  if (window.M182_ABC) return; window.M182_ABC = 1;
+  if (typeof deserialize !== 'function' || typeof LEAGUES === 'undefined') return;
+  function linhaABC() { for (const L of LEAGUES) if (L.cty === 'BRA') for (const s of L.clubs) if (s.split('|')[0] === 'ABC') return { s, div: L.div }; return null; }
+  window.m182PoeABC = function () {
+    if (!S || !S.C || S.C.some(c => c && c.n === 'ABC' && c.cty === 'BRA')) return null;
+    const L = linhaABC(); if (!L) return null;
+    const nomes = new Set(); LEAGUES.filter(x => x.cty === 'BRA').forEach(x => x.clubs.forEach(s => nomes.add(s.split('|')[0])));
+    const meu = S.coach && S.coach.club, br = S.C.filter(c => c && !c.guest && c.cty === 'BRA' && c.id !== meu);
+    const alvo = br.filter(c => !nomes.has(c.n)).sort((a, b) => Math.abs(a.div - L.div) - Math.abs(b.div - L.div) || a.rep - b.rep)[0]
+      || br.filter(c => c.div === L.div).sort((a, b) => a.rep - b.rep)[0];
+    if (!alvo) return null;
+    const velho = alvo.n, parts = L.s.split('|');
+    // o elenco do clube que sai fica livre
+    alvo.pl.forEach(id => { const p = S.P[id]; if (!p || p.c !== alvo.id) return; p.c = -1; p.ct = 0; p.tl = 0; delete p.loan; });
+    alvo.pl = []; alvo.xi = null; alvo.bench = null; alvo.pk = null; alvo.fk = null;
+    Object.assign(alvo, { n: parts[0], s: parts[1], c1: parts[2], c2: parts[3], rep: +parts[4] });
+    (parts[5] || '').split(';').filter(x => x.trim()).forEach(ps => { const [n, p, nt, ag, ov, es] = ps.split(','); const q = mkPlayer({ n: n.trim(), p, nt: S.N[nt] ? nt : 'BRA', ag: +ag, ov: +ov, c: alvo.id }); q.real = 1; if (es === 'e') q.est = 1; alvo.pl.push(S.P.length - 1); });
+    const tgt = alvo.div === 4 ? 21 : alvo.div === 3 ? 22 : alvo.div === 2 ? 23 : 24;
+    try { fillSquad(alvo, Math.max(tgt, alvo.pl.length), true); } catch (e) { console.warn('ABC elenco', e); }
+    try { if (typeof autoPick === 'function') autoPick(alvo); } catch (e) { }
+    try { news(`O ABC entrou no Brasileirão no lugar do ${velho} e assume a campanha dele nesta temporada.`); } catch (e) { }
+    return { saiu: velho, id: alvo.id, div: alvo.div };
+  };
+  const _ds = deserialize;
+  deserialize = function () { const r = _ds.apply(this, arguments); try { m182PoeABC(); } catch (e) { console.warn('ABC', e); } return r; };
+})();
+
 </script></body></html>

@@ -8360,7 +8360,6 @@ button.ver{background:var(--verde);color:#fff}
     const nome = eu ? S.eu.nome : nomeDele();
     nm.append(el("b", nome));
     const pp = eu ? S.eu : S.ele;
-    if (comAjuda(nome, pp)) nm.append(el("span", "com computador", "aj"));
     if (comAtaques(nome, pp)) nm.append(el("span", "com professor", "aj"));
     nm.append(cap);
     const dir = S.doc.cfg.min ? el("time") : el("span", cor === "w" ? "Brancas" : "Pretas", "pl");

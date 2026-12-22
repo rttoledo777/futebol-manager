@@ -7639,7 +7639,7 @@ button.ver{background:var(--verde);color:#fff}
     const W = MUNDOS[id];
     atual = W ? { id, W, cena: Math.max(0, Math.min(W.cenas.length - 1, cena | 0)) } : null;
     cache.clear();
-    if (atual && !document.getElementById("mundoDefs")) {
+    if (!document.getElementById("mundoDefs")) {
       const d = document.createElement("div");
       d.innerHTML = `<svg id="mundoDefs" width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS}</svg>`;
       document.body.prepend(d.firstChild);
@@ -7658,8 +7658,8 @@ button.ver{background:var(--verde);color:#fff}
     return d.firstChild;
   }
   function escolher(h, n, ply) {
-    if (!atual || !h || !h.captured) return null;
-    const { M, regras: R } = atual.W, a = (h.color === "w" ? "w" : "d") + h.piece, v = (h.color === "w" ? "d" : "w") + h.captured;
+    if (!h || !h.captured) return null;
+    const { M, regras: R } = mundoBriga(), a = (h.color === "w" ? "w" : "d") + h.piece, v = (h.color === "w" ? "d" : "w") + h.captured;
     let s = n * 2654435761 + ply * 40503 + h.from.charCodeAt(0) * 97 + h.to.charCodeAt(1) >>> 0;
     s ^= s >>> 13;
     s = Math.imul(s, 1274126177) >>> 0;
@@ -7668,7 +7668,8 @@ button.ver{background:var(--verde);color:#fff}
     const [tit, som] = R.nome[golpe];
     return { de: h.from, para: h.to, a, v, golpe, reacao, som, tit };
   }
-  var quadro = (f, u, xy) => quadroBriga(atual.W.M, f, u, xy);
+  var mundoBriga = () => atual ? atual.W : MUNDOS.terras;
+  var quadro = (f, u, xy) => quadroBriga(mundoBriga().M, f, u, xy);
 
   // src/app.js
   var $ = (id) => document.getElementById(id);
@@ -8075,7 +8076,6 @@ button.ver{background:var(--verde);color:#fff}
     return [c * 44 + 22, l * 44 + 22];
   };
   function brigar(h) {
-    if (!ativo() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const f = escolher(h, S.doc.jogo.n, S.doc.jogo.mov.length);
     if (!f) return;
     briga = { f, t0: performance.now(), raf: 0 };
